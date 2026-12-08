@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for fluid responsive layouts across mobile, tablet, and desktop -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[FORGIVE ME MY LOVE]</title>
+
+  <!-- Tailwind CSS for responsive layout and spacing utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editorial serif fonts for English & Japanese plus clean sans-serif for controls -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Newsreader', 'Georgia', 'serif'],
+            serifEn: ['"Newsreader"', 'Georgia', 'serif'],
+            serifJp: ['"Noto Serif JP"', 'Yu Mincho', 'Hiragino Mincho ProN', 'serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Reading palette variables supporting Paper, Sepia, and Evening modes */
+    :root {
+      --bg-page: #f7f4ee;
+      --bg-surface: #fcfaf6;
+      --bg-elevated: #efeae0;
+      --text-primary: #1f1c18;
+      --text-secondary: #585147;
+      --text-muted: #7c7366;
+      --border-subtle: #e3dcd0;
+      --accent-primary: #7c3f2c;
+      --accent-soft: rgba(124, 63, 44, 0.09);
+      --reading-font-size: 1.125rem;
+    }
+
+    html[data-theme="sepia"] {
+      --bg-page: #efe5d1;
+      --bg-surface: #f7efe0;
+      --bg-elevated: #e5d7be;
+      --text-primary: #261e15;
+      --text-secondary: #5c4c3b;
+      --text-muted: #7e6b55;
+      --border-subtle: #d8c7aa;
+      --accent-primary: #6d3522;
+      --accent-soft: rgba(109, 53, 34, 0.1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #141210;
+      --bg-surface: #1b1815;
+      --bg-elevated: #24201c;
+      --text-primary: #ece6dc;
+      --text-secondary: #b6aea2;
+      --text-muted: #8a8276;
+      --border-subtle: #2e2924;
+      --accent-primary: #d4896a;
+      --accent-soft: rgba(212, 137, 106, 0.14);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .literary-prose {
+      font-size: var(--reading-font-size);
+    }
+
+    .literary-prose.lang-en {
+      font-family: "Newsreader", Georgia, serif;
+      line-height: 1.85;
+    }
+
+    .literary-prose.lang-jp {
+      font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      line-height: 2.02;
+      letter-spacing: 0.015em;
+    }
+
+    .display-title.lang-en {
+      font-family: "Cormorant Garamond", "Newsreader", Georgia, serif;
+    }
+
+    .display-title.lang-jp {
+      font-family: "Noto Serif JP", "Yu Mincho", serif;
+    }
+
+    /* Subtle reading progress indicator bar */
+    #reading-progress {
+      width: 0%;
+      background-color: var(--accent-primary);
+      transition: width 0.12s linear;
+    }
+
+    /* Custom clean scrollbar for chapter jump menu */
+    .chapter-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chapter-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chapter-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#7c3f2c]/15">
+  <!-- Top Reading Progress Line -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-50 bg-transparent pointer-events-none">
+    <div id="reading-progress" class="h-full"></div>
+  </div>
+
+  <!-- Sticky Top Navigation & Bilingual Controls -->
+  <header
+    class="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
+    style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent); border-color: var(--border-subtle);"
+  >
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Novel Title & Chapter Drawer Button -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button
+          id="open-toc-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors shrink-0"
+          style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);"
+          aria-label="Open Chapter Index"
+        >
+          <!-- Hamburger / Book Index SVG Icon -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h11" />
+          </svg>
+          <span id="toc-btn-label" class="hidden sm:inline">Chapters</span>
+        </button>
+
+        <a
+          href="#top"
+          class="font-display font-semibold tracking-wide text-sm sm:text-base truncate"
+          style="color: var(--text-primary);"
+        >
+          [FORGIVE ME MY LOVE]
+        </a>
+      </div>
+
+      <!-- Right: Font Size Controls, Reading Theme & Language Switcher -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Font Size Controls (A- / A+) -->
+        <div
+          class="hidden md:flex items-center rounded-lg border p-0.5"
+          style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+          role="group"
+          aria-label="Font size controls"
+        >
+          <button
+            id="font-dec-btn"
+            type="button"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors hover:opacity-80"
+            style="color: var(--text-secondary);"
+            title="Decrease font size"
+          >
+            A−
+          </button>
+          <button
+            id="font-inc-btn"
+            type="button"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors hover:opacity-80"
+            style="color: var(--text-secondary);"
+            title="Increase font size"
+          >
+            A+
+          </button>
+        </div>
+
+        <!-- Reading Surface Switcher (Light / Sepia / Dark) -->
+        <div
+          class="flex items-center rounded-lg border p-0.5"
+          style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+          role="group"
+          aria-label="Reading theme"
+        >
+          <button
+            type="button"
+            data-theme-btn="light"
+            class="p-2 rounded-md text-xs transition-colors"
+            title="Paper Light"
+            aria-label="Paper Light theme"
+          >
+            <span class="block w-3.5 h-3.5 rounded-full border border-stone-400 bg-[#f7f4ee]"></span>
+          </button>
+          <button
+            type="button"
+            data-theme-btn="sepia"
+            class="p-2 rounded-md text-xs transition-colors"
+            title="Warm Sepia"
+            aria-label="Warm Sepia theme"
+          >
+            <span class="block w-3.5 h-3.5 rounded-full border border-amber-700/40 bg-[#efe5d1]"></span>
+          </button>
+          <button
+            type="button"
+            data-theme-btn="dark"
+            class="p-2 rounded-md text-xs transition-colors"
+            title="Evening Dark"
+            aria-label="Evening Dark theme"
+          >
+            <span class="block w-3.5 h-3.5 rounded-full border border-stone-600 bg-[#181512]"></span>
+          </button>
+        </div>
+
+        <!-- Bilingual Switcher: ENGLISH / JAPANESE -->
+        <div
+          class="flex items-center rounded-lg border p-0.5"
+          style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"
+          role="group"
+          aria-label="Language switcher"
+        >
+          <button
+            id="lang-en-btn"
+            type="button"
+            class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold tracking-wider transition-all"
+          >
+            ENGLISH
+          </button>
+          <button
+            id="lang-jp-btn"
+            type="button"
+            class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold tracking-wider transition-all"
+          >
+            JAPANESE
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-over Chapter Drawer for Quick Jumping -->
+  <div
+    id="toc-drawer"
+    class="fixed inset-0 z-50 hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-heading"
+  >
+    <div id="toc-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity"></div>
+    <aside
+      class="fixed top-0 left-0 bottom-0 w-full max-w-sm border-r flex flex-col shadow-2xl"
+      style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+    >
+      <div
+        class="px-5 py-4 border-b flex items-center justify-between"
+        style="border-color: var(--border-subtle);"
+      >
+        <div>
+          <p class="text-[11px] uppercase tracking-widest font-medium" style="color: var(--text-muted);">
+            [FORGIVE ME MY LOVE]
+          </p>
+          <h2 id="drawer-heading" class="text-base font-semibold mt-0.5" style="color: var(--text-primary);">
+            Table of Contents
+          </h2>
+        </div>
+        <button
+          id="close-toc-btn"
+          type="button"
+          class="p-2 rounded-lg border transition-colors"
+          style="border-color: var(--border-subtle); color: var(--text-secondary);"
+          aria-label="Close Chapter Index"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="toc-list" class="flex-1 overflow-y-auto chapter-scroll p-3 space-y-1"></nav>
+    </aside>
+  </div>
+
+  <!-- Main Content Layout -->
+  <div id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10 items-start">
+      <!-- Desktop Sticky Chapter Index Sidebar -->
+      <aside
+        class="hidden lg:block sticky top-24 rounded-2xl border p-4 max-h-[calc(100vh-7.5rem)] overflow-y-auto chapter-scroll"
+        style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+      >
+        <div class="pb-3 mb-3 border-b" style="border-color: var(--border-subtle);">
+          <p id="sidebar-label" class="text-[11px] font-semibold uppercase tracking-widest" style="color: var(--text-muted);">
+            Chapters
+          </p>
+        </div>
+        <nav id="sidebar-toc" class="space-y-1 text-sm"></nav>
+      </aside>
+
+      <!-- Primary Literary Reading Sheet -->
+      <main class="min-w-0">
+        <article
+          class="rounded-2xl border px-5 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-14 shadow-sm"
+          style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+        >
+          <!-- Hero Header & Novel Title -->
+          <header class="text-center pb-10 border-b" style="border-color: var(--border-subtle);">
+            <p
+              id="edition-subtitle"
+              class="text-xs uppercase tracking-[0.22em] font-medium mb-3"
+              style="color: var(--accent-primary);"
+            >
+              Bilingual Literary Edition
+            </p>
+
+            <h1
+              id="novel-title"
+              class="display-title lang-en text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight leading-tight"
+              style="color: var(--text-primary);"
+            >
+              [FORGIVE ME MY LOVE]
+            </h1>
+
+            <div class="mt-6 flex items-center justify-center gap-3" aria-hidden="true">
+              <span class="h-px w-12" style="background-color: var(--border-subtle);"></span>
+              <span class="text-xs tracking-[0.3em]" style="color: var(--text-muted);">✦</span>
+              <span class="h-px w-12" style="background-color: var(--border-subtle);"></span>
+            </div>
+
+            <!-- Prologue Section -->
+            <section
+              id="section-prologue"
+              aria-labelledby="prologue-heading"
+              class="mt-8 max-w-2xl mx-auto text-center"
+            >
+              <h2
+                id="prologue-heading"
+                class="display-title lang-en text-xl sm:text-2xl font-medium italic mb-4"
+                style="color: var(--accent-primary);"
+              >
+                &lt;&lt; Prologue &gt;&gt;
+              </h2>
+              <p
+                id="prologue-text"
+                class="literary-prose lang-en text-left sm:text-center"
+                style="color: var(--text-secondary);"
+              ></p>
+            </section>
+
+            <!-- Dedicated Author Credit Section: Image Placed ABOVE Author Names -->
+            <section
+              aria-label="Author Credits"
+              class="mt-10 pt-8 border-t max-w-md mx-auto flex flex-col items-center"
+              style="border-color: var(--border-subtle);"
+            >
+              <!-- Image Frame ABOVE Author Names -->
+              <div
+                class="w-40 sm:w-44 aspect-[3/4] rounded-xl overflow-hidden border shadow-sm mb-4 relative"
+                style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"
+              >
+                <img
+                  id="author-artwork-img"
+                  src="https://i.postimg.cc/6pzRpv1T/IMG-20261207-050905.jpg"
+                  alt="[FORGIVE ME MY LOVE] — Author & Story Artwork"
+                  class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
+                  loading="eager"
+                />
+                <div
+                  id="author-img-fallback"
+                  class="hidden w-full h-full flex-col items-center justify-center p-4 text-center"
+                  style="color: var(--text-muted);"
+                >
+                  <svg class="w-8 h-8 mb-2 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                  <span class="text-xs font-medium">[FORGIVE ME MY LOVE]</span>
+                </div>
+              </div>
+
+              <!-- Author Credit Line & Names -->
+              <p
+                id="author-credit-label"
+                class="text-xs sm:text-sm tracking-wide font-medium"
+                style="color: var(--text-muted);"
+              >
+                Written in 2019 by:
+              </p>
+              <p
+                id="author-names"
+                class="mt-1 text-sm sm:text-base font-semibold tracking-wider uppercase"
+                style="color: var(--text-primary);"
+              >
+                FARMAN MAHMOOD, ROMAN FAHMY
+              </p>
+            </section>
+          </header>
+
+          <!-- Mobile Font Size Bar -->
+          <div
+            class="flex md:hidden items-center justify-between py-3 px-4 my-6 rounded-xl border text-xs"
+            style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"
+          >
+            <span id="mobile-font-label" style="color: var(--text-secondary);">Text Size</span>
+            <div class="flex items-center gap-2">
+              <button
+                id="mobile-font-dec"
+                type="button"
+                class="px-3 py-1 rounded-md border font-medium"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);"
+              >
+                A−
+              </button>
+              <button
+                id="mobile-font-inc"
+                type="button"
+                class="px-3 py-1 rounded-md border font-medium"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);"
+              >
+                A+
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Chapters Container (Parts 1 to 22) -->
+          <div id="chapters-container" class="mt-10 space-y-14"></div>
+
+          <!-- Back to Top Footer Note -->
+          <footer
+            class="mt-16 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
+            style="border-color: var(--border-subtle); color: var(--text-muted);"
+          >
+            <span id="footer-credits">Written in 2019 by: FARMAN MAHMOOD, ROMAN FAHMY</span>
+            <a
+              id="back-to-top-link"
+              href="#top"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border font-medium transition-colors"
+              style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);"
+            >
+              <span>↑</span>
+              <span id="back-to-top-label">Back to Top</span>
+            </a>
+          </footer>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Complete bilingual story dataset containing the exact English and Japanese
+     * literary texts for [FORGIVE ME MY LOVE], including Prologue and Parts 1–22.
+     */
+    const STORY_DATA = {
+      en: {
+        langAttr: "en",
+        fontClass: "lang-en",
+        ui: {
+          title: "[FORGIVE ME MY LOVE]",
+          subtitle: "Bilingual Literary Edition",
+          tocBtn: "Chapters",
+          drawerHeading: "Table of Contents",
+          sidebarLabel: "Chapters",
+          prologueHeading: "<< Prologue >>",
+          authorCreditLabel: "Written in 2019 by:",
+          authorNames: "FARMAN MAHMOOD, ROMAN FAHMY",
+          mobileFontLabel: "Text Size",
+          footerCredits: "Written in 2019 by: FARMAN MAHMOOD, ROMAN FAHMY",
+          backToTop: "Back to Top",
+        },
+        prologue:
+          "The story of two young men caught between a fifteen-year memory and a ten-year trial; a story of outward frost and inward warmth, of bitter misunderstandings, and of a faith and devotion that—despite every distance and ache—still find their way back to one another.",
+        chapters: [
+          {
+            id: "part-1",
+            shortTitle: "Part 1",
+            heading: "Part One: Fifteen-Year Spring and a First Confession",
+            paragraphs: [
+              "In the cold, rain-slicked lanes of a city that always smelled of hot coffee and fallen autumn leaves, Mickey, at fifteen, felt as though the entire world had gathered inside Jin’s dark, luminous eyes. Jin was quiet, slightly reserved, and possessed a gaze that seemed able to read a human soul without needing a single word. Mickey, by contrast, was radiant, outspoken, and at times blissfully unaware of how plainly his feelings showed across his face.",
+              "One autumn evening, beneath the shade of a great plane tree outside the school, Mickey’s heart hammering and his hands trembling from both cold and shyness, he finally made his mind up. Jin was packing books and notebooks into his bag; yellow and brown leaves settled slowly onto the ground, and the wind stirred through the branches overhead. Mickey stepped forward, drew a short breath, and spoke in a voice slightly unsteady yet clear and without hesitation:",
+              "— Jin... I love you.",
+              "Jin paused for a few seconds. He neither flinched nor changed expression; he simply looked into Mickey’s eyes with a gaze that carried the depth of a silent sea. Then he moved closer calmly and answered in a low, steady voice:",
+              "— I know. I’ve been watching you for a long time... and I love you too.",
+              "Those few words felt to Mickey like a small paradise in the heart of that cold city. From that day on, every day, every laugh, and every walk between them became a memory Mickey believed could never fade. Jin watched over him from afar or close at hand; whenever Mickey was absorbed in writing, Jin’s eyes rested on the movement of his pen; whenever Mickey drifted off from exhaustion, Jin draped his coat over his shoulders. Mickey felt Jin’s love trailing behind him like a sheltering shadow.",
+            ],
+          },
+          {
+            id: "part-2",
+            shortTitle: "Part 2",
+            heading: "Part Two: A Misunderstanding and Ten Years Apart",
+            paragraphs: [
+              "Yet when love grows tall, it brings the fear of loss along with it. Years passed, and both stepped toward youth and adulthood. During that time, a family trouble and a heavy responsibility fell onto Jin’s shoulders; to protect someone dear and resolve a delicate situation, he had to make a hard, secret decision that he could not explain clearly to Mickey at the time.",
+              "One rainy day, Mickey overheard a half-finished conversation and some incomplete clues that he interpreted all wrong. He came to believe that all those years of watching over him and drawing near had been nothing more than a game or an interest, and that the feeling Jin had confessed was only empty talk that would abandon him when trouble struck. Mickey’s heart broke from within; the shadow he had thought guarded him suddenly turned into a cold, unfamiliar stranger.",
+              "Mickey could not bear that wound, nor did he want to stand before Jin looking weak. Without offering a chance for explanation or listening to any excuse, he resolved to leave. One silent night, while the city slept, he packed his bag and left the town with a heavy heart.",
+              "Ten years passed.",
+              "Ten years is long enough for a person to change, work, fall, and rise again, yet some wounds have depths that time only covers on the surface, not underneath. Mickey built a new life in another city; through effort, sharp wit, and relentless hard work, he rose among the leading ranks of his profession. Jin, on his part, after searching hard for Mickey without success, threw himself completely into work and management, while deep inside there lingered the unanswered question of why Mickey had left the way he did.",
+            ],
+          },
+          {
+            id: "part-3",
+            shortTitle: "Part 3",
+            heading: "Part Three: The Boardroom and a Familiar Face",
+            paragraphs: [
+              "In a vast, modern company high atop the city center, the work environment hummed with motion, reports, and swift decisions. Jin was the general manager—a serious, meticulous man, cold on the surface, carrying a distinct presence that made employees rehearse their thoughts several times before entering his office.",
+              "Around that time, thanks to his skill and high experience, Mickey was hired to head one of the company’s key departments.",
+              "On the first day of the general meeting of managers and department heads, the boardroom door opened and Mickey walked in wearing formal, tailored attire, a file in one hand and his laptop in the other, ready to present his department’s report.",
+              "At the head of the long table sat Jin. When his eyes fell on Mickey, the pen stilled in his hand. After ten years... the same way of standing, the same light in the eyes, though now he looked a more mature, decisive, and grounded man. Jin composed himself quickly and betrayed no sign of shock, knowing Mickey would never recognize him.",
+              "Mickey looked toward Jin and spoke with cold, formal courtesy:",
+              "— Good morning, Mr. Jin. My department’s report is ready.",
+              "Jin merely gave a slight nod and said in a deep, cold voice:",
+              "— Sit down. Let’s see how much pressure your department can withstand.",
+              "Mickey did not know that the man watching him from the head of the table with sharp, meaning-laden eyes was the same Jin who had held him at fifteen and left him ten years ago with a broken heart.",
+            ],
+          },
+          {
+            id: "part-4",
+            shortTitle: "Part 4",
+            heading: "Part Four: Hard Trials and Hidden Help",
+            paragraphs: [
+              "From that day on, Mickey’s work life turned into a constant test. As manager, Jin placed the heaviest tasks, the most tangled projects, and the tightest deadlines before Mickey’s team. Whenever a project faced delays or heavy strain, Mickey’s department came first to mind.",
+              "Inside Jin, a mixture of pain and anger had gathered—the pain of having been left behind for ten years without a word or farewell, and the anger at how easily Mickey seemed to have erased him and lived on without him. He wanted Mickey to feel the weight he himself had carried across those ten years; he wanted him worn down beneath the pressure of work, just as Jin’s heart had grown weary in the distance.",
+              "Mickey stayed late at the office night after night. Data sheets, financial reports, and back-to-back meetings often stretched past midnight. Sometimes, from sheer fatigue and sleeplessness, he rested his head on his desk, feeling a strange, nameless sensation rise within him—as if someone nearby were watching over him.",
+              "In truth, Jin often slipped into Mickey’s section after the other employees left. He looked over the stacks of papers and tables Mickey had arranged with remarkable neatness. While severe and critical toward Mickey in meetings, behind the scenes he quietly helped in small, unseen ways:",
+              "Once, he placed an important, already-reviewed figure into the shared files so Mickey would not run into trouble at the morning meeting. Another time, when Mickey fell asleep from cold and exhaustion, Jin closed an open window or draped a light blanket over his shoulders, then returned to his own office without leaving a trace.",
+              "Mickey never knew who did those things, yet an unnameable sense of safety grew inside him.",
+            ],
+          },
+          {
+            id: "part-5",
+            shortTitle: "Part 5",
+            heading: "Part Five: A Rainy Night and the Seed of Doubt",
+            paragraphs: [
+              "One evening, heavy rain lashed down and thunder shook the city sky. The office had emptied out, leaving only the glow of a few lamps in Mickey’s section. A major project scheduled for presentation the next morning had suddenly lost much of its data due to a technical glitch. Mickey was hurriedly, anxiously reconstructing it when the department door opened and Jin walked in.",
+              "Mickey rose quickly to his feet and said in a tired voice:",
+              "— Mr. Jin, I’m sorry for staying so late. A problem came up in the system and I’m fixing it.",
+              "Jin stepped closer, glanced at the computer screen, and then turned to Mickey. For the first time in all this while, Jin’s voice lacked its harsh chill, carrying instead a deep, different tone:",
+              "— How much longer are you going to exhaust yourself alone? Why don’t you ask for help when things slip out of hand?",
+              "Mickey lifted his head and met Jin’s eyes. For a heartbeat, beneath the dim, rainy light, that gaze felt strangely familiar. He brushed the thought aside and answered with a touch of irony and weariness:",
+              "— Because in this company nothing comes without a price, Mr. Jin. Whenever a heavy load arrives, I have to carry it.",
+              "Jin drew a deep breath. He stepped closer—close enough for the scent of coffee and rain to mingle between them—and spoke softly:",
+              "— Maybe sometimes the one who gives you heavy tasks cares about you more than anyone else... even if you know nothing about it.",
+              "Mickey froze. Jin’s words felt like a key turning a locked door in his mind. He studied Jin’s face—the lines of his features, the way he stood, and the strange calm that always gleamed in his eyes when he spoke. Mickey’s heart gave an unfamiliar thud; for the first time in ten years, a question formed in his mind that he could not brush away:",
+              "Could this man... be that Jin who once, beneath a plane tree, said, \"I love you too\"?",
+              "On that rainy night, between the weight of hard tasks and the shadow of memories from the past, the story between Mickey and Jin stood at a new threshold—one where the secrets of ten years were beginning, little by little, to meet the light.",
+            ],
+          },
+          {
+            id: "part-6",
+            shortTitle: "Part 6",
+            heading: "Part Six: Three Days’ Rest and a Silent Voice in the Night",
+            paragraphs: [
+              "On that rainy night, Jin looked for a few seconds at the screen and at Mickey’s tired face, then spoke in a slightly softer tone that looked less like a cold manager than usual:",
+              "— Enough. Leave this work and go home. Take three days off—you’re completely worn out.",
+              "Mickey at first meant to say he would finish the work, yet seeing the calm resolve in Jin’s eyes, he knew the order was right. He closed his files, said goodnight, and headed home.",
+              "By the time Mickey reached home, it was midnight. The house was steeped in deep silence; his parents were asleep, and only the soft pattering of rain sounded against the panes. Mickey walked quietly to his room, shut the door, and sat on the sofa beside the window. Sleep would not come. Physical fatigue had yielded to the ache of a heart confronting memories again after ten years.",
+              "He stared into the darkness beyond the glass and murmured very softly, as if speaking to an unseen shadow:",
+              "— Jin... I don’t know where you are now. Whether you’re alive or dead... my heart still beats for you. Yet I don’t want to see you or talk to you again.",
+              "The words settled heavily on his lips—a blend of old love, an old wound, and a defensive vow that had kept him guarded through ten years.",
+              "Across those three days, Mickey’s thoughts kept returning to Jin. One day he sat by the window and the sound of rain brought back the past; another day, walking through the market or passing an old park and cold lanes, every place, scent, and ray of sun revived memories of fifteen and the early days of their love—innocent laughter, talks under the plane tree, and that pure feeling he had believed would never change. Three days passed, and Mickey, caught between sweet memories and present chill, prepared to return to work.",
+            ],
+          },
+          {
+            id: "part-7",
+            shortTitle: "Part 7",
+            heading: "Part Seven: Sarin and a Meeting That Shifted the Surface",
+            paragraphs: [
+              "On the morning of the fourth day, when Mickey returned to the company and stepped into his section, a young man named Sarin came forward—three years younger than Mickey. Sarin was bright, lively, and full of spirit, someone whose jokes and banter made everyone laugh—except Jin, who always stayed quiet and serious before such humor.",
+              "Sarin spoke quickly in an energetic voice:",
+              "— Hey Mickey! The boss told us there’s a meeting—let’s hurry!",
+              "Mickey smiled a little and the two walked together toward the boardroom. Once inside and seated, the meeting began. From the head of the table, with a calm, cold expression, Jin addressed the room:",
+              "— Mickey has handled the tough assignments lately and proved he is up to the job. From today on, you need to help him out with tasks from time to time.",
+              "For a moment, Mickey was surprised; it was the first time Jin had openly and formally praised his hard work and asked others to support him.",
+              "Just then, Sarin raised a hand playfully and without hesitation:",
+              "— Hey Mr. Jin! I’ll be this sweet guy’s assistant; at least he’s not cold and heartless like you!",
+              "A few people in the boardroom chuckled, yet Jin’s face abruptly hardened and darkened. To Jin, that joke was no light remark; it struck inward and stirred an old wound, as if Sarin had unknowingly pressed the very point Jin had feared for years—that Mickey had judged him cold and unfeeling.",
+              "Jin looked sharply at Sarin and Mickey and said in a cold, curt voice:",
+              "— Have it your way.",
+              "He then stood up and left the boardroom without another word.",
+              "Mickey stayed behind, glad of the decision; he felt the weight and strain on his shoulders would ease considerably now, and with Sarin coming on as an assistant, he let out a sigh of relief—unaware that behind Jin’s decision and sudden anger, a quiet battle of love and pain was still raging.",
+            ],
+          },
+          {
+            id: "part-8",
+            shortTitle: "Part 8",
+            heading: "Part Eight: New Friends and a Solitary Table",
+            paragraphs: [
+              "From the day the help began, the pressure on Mickey’s shoulders lightened somewhat and he could breathe a little easier. Before long, Mickey and Sarin, together with three other colleagues named Lee Won, Ban Shi, and Gyeong, became the closest of friends. During work they backed one another up so no one was left isolated, and during breaks and meals they always sat together; laughter, talk, and occasional teasing made the atmosphere in that department livelier and warmer.",
+              "One day at lunch, while the friends were chatting and eating, Mickey’s eyes caught a farther table in a corner of the hall. Jin sat there alone; before him lay only a very small amount of food, and between pauses he smoked and gazed silently toward the horizon.",
+              "Mickey turned to his friends in surprise and asked:",
+              "— Does Mr. Jin always eat alone?",
+              "Lee Won nodded and said:",
+              "— Yes, always alone. What’s strange is he eats so little and smokes so much, as if food were just an afterthought to him.",
+              "Ban Shi and Gyeong confirmed the same thing. At that moment, Sarin stood up with a mischievous glint and a devilish grin and said aloud:",
+              "— Hey guys! Now I’m going over to Mr. Jin and make him laugh!",
+              "Mickey stepped up quickly with concern:",
+              "— Hey Sarin, did you forget how angry he got at you in the meeting that day? Don’t go—you’ll get into trouble!",
+              "Sarin patted Mickey’s shoulder carelessly and replied:",
+              "— Hey Mickey, you’re still new here! Watch and see how I make him smile.",
+            ],
+          },
+          {
+            id: "part-9",
+            shortTitle: "Part 9",
+            heading: "Part Nine: A Jest That Broke a Heart",
+            paragraphs: [
+              "Sarin walked over to Jin’s table. Reaching him, he stood in a half-formal, teasing manner and said:",
+              "— Hello, sir! Are you Mr. Jin?",
+              "Jin looked up, gave him just one cold, deep stare, and offered no reply. Sarin did not stop and pressed on:",
+              "— I’ve heard you’re very tough, yet it looks like you’re afraid of something! Did someone kidnap you when you were a kid?",
+              "At that instant, as if a current shot through Jin’s body, he shot to his feet. Those words felt like salt rubbed into an open wound; ten years earlier, that bitter misunderstanding had overturned his entire life, and he still carried unspoken questions and aches deep inside. Seized by fierce anger, Jin grabbed Sarin by the head and slammed him against the table, then raised his hand to strike him hard.",
+              "Mickey, watching from afar, ran over at full speed and pleaded anxiously:",
+              "— Mr. Jin, forgive him! He’s still young and doesn’t know what he’s saying!",
+              "Mickey’s voice and the way he stepped in to defend Sarin struck Jin’s heart like a blade amid all that anger. Jin froze for a few seconds, his hands trembling, convinced inside that Mickey had given his heart to Sarin and fallen in love with the younger man, which was why he rushed so earnestly to his defense. That thought broke Jin’s heart worse than ever.",
+              "Jin released Sarin, stepped back once, and wore a bitter, joyless smile devoid of any light, then walked swiftly out of the hall without another word.",
+              "When Mickey and Sarin returned to their friends, Lee Won, Ban Shi, and Gyeong looked at them worriedly and said:",
+              "— We told you not to go, yet you wouldn’t listen!",
+              "Sarin, still showing traces of anger and agitation, muttered irritably:",
+              "— If I weren’t forced by circumstance, I’d never work here!",
+              "From that day on, a new tension and ache rose across the triangle of Jin, Mickey, and Sarin—none of them knowing how deeply this fresh misunderstanding would cut.",
+            ],
+          },
+          {
+            id: "part-10",
+            shortTitle: "Part 10",
+            heading: "Part Ten: A Choice Between Despair and Pain",
+            paragraphs: [
+              "Day by day, the distance between Jin and Mickey widened, and despair spread through Jin like deep darkness. However hard he tried to guard himself with coldness and seriousness, seeing Mickey with his friends—and above all defending Sarin—made him feel he was losing him a second time.",
+              "At last Jin made up his mind. He decided to end the harsh silence, go to Mickey, and tell him plainly: \"I am the Jin you left.\" He thought perhaps truth alone could break the cold wall between them, even if the outcome did not favor him.",
+              "Jin paused outside the department door and drew a breath meant to steady himself, as if ready to shed the cold mask he had worn for ten years. Looking inside, Mickey’s laughter reached him first; Mickey was laughing brightly and speaking warmly with his friends. Yet in that very instant, Jin saw Sarin step close in a friendly way and suddenly kiss Mickey.",
+              "To Jin, the sight felt as though all the air had been knocked from the room. He could neither speak nor wait. Turning away quickly, he walked out of the company. Inside his car with the door shut, the calm and authority he had wrapped himself in for years collapsed completely. He laid his head on the steering wheel and wept bitterly inside the car, believing he had lost Mickey for good and had no place left in Mickey’s heart.",
+            ],
+          },
+          {
+            id: "part-11",
+            shortTitle: "Part 11",
+            heading: "Part Eleven: A Rejection and a Scene in the Rain",
+            paragraphs: [
+              "Inside the room, Mickey pulled back from Sarin in anger and dismay and said:",
+              "— What are you doing? Are you drunk?",
+              "Sarin, eyes full of feeling and unshaken, answered clearly:",
+              "— I love you.",
+              "Mickey fell silent for a moment; that confession at such an awkward time saddened him deeply. In a low, apologetic voice, he told Sarin:",
+              "— You’re like a close friend to me, not a lover. I’m sorry, Sarin—I’ve decided not to fall in love.",
+              "Mickey could stay no longer; his chest felt heavy and under a strange strain. Hurrying out of the room, he headed outside the building for fresh air. Stepping out, his eyes caught Jin’s car parked nearby. Through the window he saw Jin sitting inside his car, smoking and crying.",
+              "Yet the moment Jin looked up and saw Mickey, he started the engine and sped away.",
+              "Mickey stood where he was, his hands lowering slowly as he stared down the road where Jin’s car vanished. Why was Jin crying? Why had he driven off so fast the moment he saw him? That sight lingered in Mickey’s mind like a strange, deep riddle—one that tugged hard at Mickey’s heart for the very first time.",
+            ],
+          },
+          {
+            id: "part-12",
+            shortTitle: "Part 12",
+            heading: "Part Twelve: Wine, a Secret Song, and Drunkenness",
+            paragraphs: [
+              "That night Jin returned home brokenhearted and exhausted. The scene inside the company and the kiss he had witnessed between Sarin and Mickey had extinguished every hope within him. He felt the one he had loved for years and watched over in the dark had become someone else’s beloved, laughing in someone else’s arms. That thought shattered Jin’s heart more than ever.",
+              "He could not remain at home; the walls of his room pressed on his chest like a cage. He decided to go out somewhere to drink and get drunk—hoping alcohol might dull that deep ache in his chest for a few hours at least.",
+              "Around that time, work hours had ended and Mickey, together with Sarin, Lee Won, Ban Shi, and Gyeong, came to the very same tavern to unwind and change the air. Walking inside through dim lights and low music, they spotted Jin sitting in a corner, thoroughly drunk, singing in a slurred, pain-filled voice a song no one else understood, repeating only these lines:",
+              "— The tree is witness... the tree is witness... I became a victim... O tree, I became a victim, O tree...",
+              "Hearing that wounded voice and strange song, a deep pang of pity for Jin surged in Mickey. He felt this man carried something very deep and bitter inside. Paying no mind to his friends’ surprise, Mickey got up and went over to Jin to bring him aside and stop him from singing like that.",
+            ],
+          },
+          {
+            id: "part-13",
+            shortTitle: "Part 13",
+            heading: "Part Thirteen: Confrontation in the Tavern",
+            paragraphs: [
+              "When Jin saw Mickey standing before him, he looked up with red, drunken eyes and spoke in a voice thick with anger and pain:",
+              "— Heyyy... get out of my way! Leave me alone, just like you left me!",
+              "Mickey reached out gently and worriedly:",
+              "— Mr. Jin, please... it’s me, Mickey. Come down, you’re not in your right mind.",
+              "Jin shook his head, unwilling to listen, but Mickey brought him down with help, and there Jin caught sight of Sarin standing right in front of him.",
+              "With a bitter smile and a laugh full of mockery and anger, Jin looked at Sarin and said:",
+              "— Come on, Sarin, come on... tell your jokes! Why are you quiet today, huh? Or did your lover tie your tongue so you can’t say a word?!",
+              "Sarin, already brimming over from all that had passed, grew furious at the words, stepped forward, and said:",
+              "— Hey Jin, watch yourself! Mind how you speak!",
+              "Jin abruptly and without hesitation grabbed Sarin’s shirt collar and yanked him hard. In that tense, fragile second, Sarin pushed Jin away with all his strength to break free; Jin lost his balance, stumbled backward, fell hard to the floor, struck his head against an edge, and lost consciousness right there.",
+              "A terrifying silence fell over the tavern; Mickey stared in shock and alarm at unconscious Jin and angry Sarin, not knowing how this night of disaster would end.",
+            ],
+          },
+          {
+            id: "part-14",
+            shortTitle: "Part 14",
+            heading: "Part Fourteen: An Old Radio and the Road to the Hospital",
+            paragraphs: [
+              "In the tavern, everyone froze for a few seconds. Sarin stepped back looking shaken and remorseful, saying in a trembling voice:",
+              "— I didn’t mean it to go that far... I really didn’t want that!",
+              "Mickey turned urgently and anxiously to his friends:",
+              "— Help me get him to the hospital! Hurry!",
+              "With Lee Won, Ban Shi, and Gyeong helping, they moved unconscious Jin into his own car. Mickey took the driver’s seat and gripped the steering wheel. When he started the car and began to drive, the car radio suddenly came on; a melody and voice filled the cabin—the very song Mickey used to listen to at fifteen when he loved Jin secretly in his heart.",
+              "In that tense, shock-filled moment, the song felt as if it had opened a door in time. Mickey’s hands and feet began to tremble; his eyes filled with tears and a strange tremor swept over him. Behind him, his friends shouted:",
+              "— Hey Mickey! Hurry, he’s bleeding heavily! Hey Mickey!",
+              "Those cries brought Mickey back to himself. Pressing down on the gas, he sped through the streets until they reached the hospital. Upon arrival, they rushed Jin inside at once, and doctors and nurses set to work treating him and stopping the bleeding.",
+            ],
+          },
+          {
+            id: "part-15",
+            shortTitle: "Part 15",
+            heading: "Part Fifteen: A Tattoo in the Dark",
+            paragraphs: [
+              "Once the doctors took Jin into the treatment room and his condition stabilized somewhat, Mickey turned to his friends:",
+              "— Hey guys, you go home and get some rest; I’ll stay here and look after him.",
+              "Sarin, still weighed down by guilt, murmured softly:",
+              "— No, it was my fault... I’ll stay here.",
+              "Mickey looked at Sarin and said plainly and calmly:",
+              "— When Jin wakes up, you’re the last person he wants to see. Let’s not make things worse right now.",
+              "The friends said goodbye and left, leaving Mickey alone in Jin’s observation room. While nurses and staff changed Jin’s clothes into a hospital gown, Mickey’s eye caught a mark on Jin’s body that looked deeply familiar. His heart gave a sudden thud, and a deep suspicion took root within him.",
+              "Late at night, when the room grew quiet with only a dim light remaining, Mickey rose softly and drew closer to see what that mark on Jin’s body was. Looking closely, he saw his own name—the very name that once, at fifteen, Mickey and Jin had secretly, boundlessly tattooed onto each other’s skin.",
+              "Mickey stepped back in sheer shock. Breath caught in his chest; that night, everything—every memory, every look, every song—came rushing back. He did not know what to do, whether to cry or what to say. In a blurred, shaken voice he whispered to himself:",
+              "— Is this... my Jin? No, this isn’t real... it’s a dream, it can’t be...",
+              "Under the weight of such shock, Mickey could not stay inside the room; he hurried out, sat on a chair outside, and waited until dawn broke.",
+            ],
+          },
+          {
+            id: "part-16",
+            shortTitle: "Part 16",
+            heading: "Part Sixteen: A New Morning and a Quiet Confession",
+            paragraphs: [
+              "In the morning, as daylight spread through the hospital corridors, Mickey brought food for Jin and went inside. Jin opened his eyes, looked around a little, turned to Mickey, and said weakly:",
+              "— Mickey... where am I? What happened?",
+              "Mickey came closer and recounted the previous night’s events gently and honestly, then pleaded:",
+              "— Please don’t do anything to Sarin, because it wasn’t his fault... we all lost control in that moment.",
+              "Just then, Jin reached out and took Mickey’s hand. Looking at Mickey with tired yet questioning eyes, he asked:",
+              "— Did I say anything else to you last night?",
+              "Mickey shook his head:",
+              "— No... why? What did you want to tell me?",
+              "Jin paused briefly, then offered a faint, calm smile:",
+              "— Nothing... now go to Sarin so he isn’t sad; he needs you more than I do.",
+              "Mickey shook his head quickly, squeezed Jin’s hand tighter, and replied with full assurance:",
+              "— No, no... you’re both my friends, yet I see that you need me more than he does.",
+              "Jin’s eyes shone with matchless joy; after ten years of pain and waiting, a light kindled inside his heart for the first time. Smiling hopefully, he asked:",
+              "— You mean... you two aren’t lovers?",
+              "Mickey answered clearly and deeply:",
+              "— No. Hey, Mr. Jin... I fell in love once, and I won’t do it again.",
+              "Jin, eyes brimming with love and speaking in a soft voice that melted ten years of coldness, said:",
+              "— I fell in love once too... and I’ll love only once.",
+              "In that room, amid the scent of medicine and morning light, the wall of ten years’ distance and misunderstanding was beginning to crumble completely, and the love that had begun at fifteen was stepping out of pain toward the truth.",
+            ],
+          },
+          {
+            id: "part-17",
+            shortTitle: "Part 17",
+            heading: "Part Seventeen: The Bracelet and Alex’s Name",
+            paragraphs: [
+              "After hospital matters settled somewhat and Jin needed rest, Mickey decided to take him home so he could recover peacefully away from hospital noise. Inside the house, while Jin sat on the sofa drawing a deep breath, Mickey’s eye fell on a bracelet remaining on Jin’s wrist—a simple yet deeply familiar bracelet engraved with Mickey’s name, the very gift Mickey himself had given him in their youth.",
+              "Jin looked at the bracelet, then at Mickey, and asked in a tired yet meaningful voice:",
+              "— Do you recognize it?",
+              "Mickey could not look away; his throat tightened, and Jin continued in a low voice touched by ten years of distance:",
+              "— It’s me, Mickey... why did you leave me?",
+              "Inside, as if an old wound had opened afresh, Mickey remembered why he had walked away—when he had thought Jin did not love him, had only been with him to pass the time, and loved another boy named Alex. Mickey voiced that in a slightly trembling, doubtful tone, yet Jin said calmly and plainly:",
+              "— You heard that wrong. It’s true Alex loved me, yet I told him clearly that I love only Mickey.",
+              "Though they talked a little and tried to understand one another, Mickey remained hurt and doubtful and did not fully believe him. From then on, even as outward life at the company gradually returned to normal and work went on much as before, a chill lingered between Mickey and Jin that could not be melted easily.",
+            ],
+          },
+          {
+            id: "part-18",
+            shortTitle: "Part 18",
+            heading: "Part Eighteen: One Week Later and an Unexpected Sight",
+            paragraphs: [
+              "A week passed after that conversation. During that time Mickey thought deeply every night about Jin’s words and that bracelet; at last his heart softened, and he decided to go to Jin’s house to make peace and end the distance between them.",
+              "One evening, Mickey stood before Jin’s door, took a deep breath, and when he opened it, a sight froze his eyes: another man was there kissing Jin’s lips.",
+              "To Mickey, the scene felt like a thunderbolt. All the doubts and fears he had tried to set aside detonated in a second. Overwhelmed by anger, hurt, and bitterness, without speaking another word, Mickey turned and walked swiftly away.",
+              "Jin, thrown off balance and unwilling to lose Mickey a third time to such a misunderstanding, hurried after him and called out to stop him and explain, as a race began along the streets between Mickey’s anger and Jin’s effort to reach him.",
+            ],
+          },
+          {
+            id: "part-19",
+            shortTitle: "Part 19",
+            heading: "Part Nineteen: Running in the Street and Turning Alex Out",
+            paragraphs: [
+              "Mickey’s footsteps rang fast along the cold, damp pavement, as if he wanted to outrun everything—that sight, ten years of pain, and even his own heart. His breathing grew tight and his eyes flashed with anger and shock.",
+              "Behind him, Jin ran with all his might; fear that Mickey might drift away again over the same misunderstanding had swept away all his calm and dignity. At the end of the street, Jin caught up and, breathless, grabbed Mickey’s wrist to stop him.",
+              "Jin spoke in a hoarse voice filled with pain and helplessness:",
+              "— Mickey, stop! Why do you always see things wrong?",
+              "Mickey wrenched his arm firmly from Jin’s grasp, stepped back, and looked at him with tear-filled, angry eyes. His voice trembled in the night chill:",
+              "— Wrong? What was wrong about what I saw with my own eyes? You wanted to hurt me again... you wanted to play with me again, just like ten years ago!",
+              "Jin shook his head and tried to draw nearer:",
+              "— It’s not like that, Mickey, I swear it’s not... just listen to me for a few minutes so I can explain!",
+              "Yet Mickey no longer had the strength to hear any excuse. He looked into Jin’s eyes—the eyes he had once thought held the whole world—and said with a broken heart:",
+              "— There’s nothing left to explain, Jin. I’m done.",
+              "Mickey turned and vanished quickly into the dark street. Jin stood where he was, his arms dropping weakly, feeling the small hope born in the hospital turn to ash in a moment.",
+              "Heavy with sorrow and gloom, he went back inside his house. As soon as he closed the door, Alex stood in the middle of the hall with a cold, careless smirk and said mockingly:",
+              "— Who was that? Was that Mickey? What’s this... looks like after all these years you still haven’t forgotten him?",
+              "At that moment, all the anger, pain, and helplessness Jin had stored within him erupted. Without a second’s thought, he stepped forward and slapped Alex hard across the face, knocking him off balance.",
+              "Jin shouted at him in a loud, angry voice that shook the walls of the house:",
+              "— What business do you have in my house? How dare you come in here without my permission and meddle in my life? Because of you ten years ago I lost everything—I won’t let you repeat the same thing again!",
+              "He then grabbed Alex’s arm tightly, dragged him toward the door, put him out of his house, and shut the door firmly behind him.",
+            ],
+          },
+          {
+            id: "part-20",
+            shortTitle: "Part 20",
+            heading: "Part Twenty: Confession in the Manager’s Office and a New Alliance",
+            paragraphs: [
+              "That night Jin did not sleep a wink until morning, living between memories and the dread of losing Mickey forever. When he reached the company in the morning, he was no longer the cold, closed-off man of before trying to hide his feelings behind a wall.",
+              "He went to his office, sat down, and called Sarin by phone. A few minutes later, Sarin entered looking slightly surprised yet calm and stood before the desk.",
+              "Jin drew a deep breath, looked at Sarin, and spoke softly, stripped of all official formality:",
+              "— Hey, Sarin... forgive me for everything that happened between you and me lately.",
+              "Sarin raised his eyebrows, but Jin went on, deciding for the first time to tell another person the truth:",
+              "— Ten years ago, Mickey and I were lovers. He was my whole world... so when I saw you getting close to him and him defending you, I couldn’t take it and lost control.",
+              "Sarin stood amazed for a few seconds; all of Jin’s strange tensions and actions snapped into focus in his mind. Then he offered a warm, sincere smile and said calmly:",
+              "— Mr. Jin, I’ve forgotten everything and hold no grudge against you. Honestly, I felt there was something deeper behind your anger... now tell me, what do you want me to do for you?",
+              "Jin looked at Sarin with hopeful, pleading eyes:",
+              "— Can you get Mickey to agree to come and talk to me? Because right now, over another misunderstanding, he’s so angry with me he won’t even listen.",
+              "Sarin nodded with a bright, confident grin:",
+              "— Don’t worry, Mr. Jin... leave that to me.",
+            ],
+          },
+          {
+            id: "part-21",
+            shortTitle: "Part 21",
+            heading: "Part Twenty-One: A Night at the Tavern Near the Office and Truths Told",
+            paragraphs: [
+              "Without delay, Sarin called their friends—Lee Won, Ban Shi, and Gyeong—and said:",
+              "— Let’s go to Mickey and ask him to come out with us so he can get some fresh air and lift his spirits.",
+              "The friends went to Mickey and urged him earnestly until he agreed; drawn by his friends’ affection and persistence, Mickey gave in. Sarin went quietly and quickly to Jin and told him:",
+              "— Mr. Jin, tonight we’re taking Mickey to the tavern near the office; you be there too and sit with us.",
+              "Jin looked at him with eyes full of hope and said:",
+              "— All right. I’ll be there.",
+              "When night fell, Mickey went to the tavern with his friends. Yet the moment Mickey spotted Jin, his cheer turned to resentment and coldness, and he told his friends:",
+              "— I’m leaving, I’m not sitting down!",
+              "His friends pressed him and asked in surprise:",
+              "— What’s going on? Why are you so angry with each other?",
+              "To ease the tension, Sarin joked lightly:",
+              "— Heyyy Mickey! Do you know Jin’s turned sweet now and you’ve turned cold and heartless? What happened—did you swap souls?!",
+              "Jin laughed at the remark and said:",
+              "— Yeah, that’s the Sarin I know!",
+              "Yet when Jin saw the anger and coldness in Mickey’s eyes, the laugh faded on his lips, he fell quiet, and he bowed his head.",
+              "That night they sat together and talked. Sarin tried hard amid conversation to reconcile Mickey and Jin and break the silent wall between them. At last Jin rose, drew Mickey into an embrace, and said in a low, heartfelt voice:",
+              "— I’m sorry, my love... we both misunderstood each other.",
+            ],
+          },
+          {
+            id: "part-22",
+            shortTitle: "Part 22",
+            heading: "Part Twenty-Two: The Ten-Year Ring, a Confrontation, and a Riverside",
+            paragraphs: [
+              "Jin stepped back slightly, then dropped to one knee before them all, reached into his pocket, brought out a ring, and spoke with deep tenderness and sincerity:",
+              "— I’ve kept this ring for ten years... please, will you marry me?",
+              "Mickey stood startled, breath catching in his chest; his heart beat fast and his eyes filled with tears. Yet in that tender moment, Alex suddenly walked in and said in a cold, indifferent tone:",
+              "— Hello... is there room for me?",
+              "Mickey looked at him with anger and firm resolve:",
+              "— There’s no room for you here—leave!",
+              "Alex sneered:",
+              "— You’ll regret it; don’t talk to me like that.",
+              "At that moment Jin stood up, placed a hand on Alex’s shoulder with calm authority, and said in a firm, clear voice:",
+              "— If you don’t want me to disgrace you right here, get out and leave us alone.",
+              "Alex had no answer left; disappointed and annoyed, he turned and walked out of the tavern.",
+              "After Alex left, a warm quiet returned. Looking at Jin with tearful eyes and a smile full of love, Mickey answered the proposal with a willing yes. Everyone clapped happily and congratulated them.",
+              "Afterward, Mickey and Jin planned their wedding. On a bright, sunlit day beside a river, where the sound of water and the breeze created a peaceful, enchanting setting, they married. In that serene moment, Mickey looked into Jin’s eyes and said with deep, boundless love:",
+              "— Forgive me, my love.",
+              "Beneath the open sky beside the river, after ten years of distance, doubt, pain, and misunderstanding, the tender love story of Jin and Mickey came to a close in reunion and lasting peace.",
+            ],
+          },
+        ],
+      },
+      jp: {
+        langAttr: "ja",
+        fontClass: "lang-jp",
+        ui: {
+          title: "[FORGIVE ME MY LOVE]",
+          subtitle: "日英対訳・文芸版",
+          tocBtn: "目次",
+          drawerHeading: "目次・章一覧",
+          sidebarLabel: "目次",
+          prologueHeading: "<< 序章 >>",
+          authorCreditLabel: "2019年 執筆：",
+          authorNames: "FARMAN MAHMOOD, ROMAN FAHMY",
+          mobileFontLabel: "文字サイズ",
+          footerCredits: "2019年 執筆：FARMAN MAHMOOD, ROMAN FAHMY",
+          backToTop: "先頭へ戻る",
+        },
+        prologue:
+          "十五年の記憶と十年の試練のあわいに揺れる二人の青年の物語。外見の冷たさと内面の温もり、苦いすれ違い、そしてあらゆる距離と痛みを乗り越えてなお、互いのもとへと帰る道を見つけ出す信念と愛の物語。",
+        chapters: [
+          {
+            id: "part-1",
+            shortTitle: "第一章",
+            heading: "第一章：十五歳の春と最初の告白",
+            paragraphs: [
+              "温かい珈琲と散り敷いた秋の落ち葉の香りが絶えない街の、冷たく雨に濡れた小路で、十五歳のミッキーには、世界のすべてがジンの黒く澄んだ瞳のなかに集まっているように思えた。ジンは物静かで少し控えめであり、言葉などなくとも人の心の奥を見透かすような眼差しを持っていた。対照的にミッキーは明るく率直で、自分の感情がどれほど素直に顔に出てしまうかに気づかないこともあった。",
+              "ある秋の夕暮れ、校門前の大きなプラタナスの木陰で、ミッキーは寒さと照れに手を震わせ、胸を高鳴らせながらついに心を決めた。ジンは本やノートを鞄にしまい込んでおり、黄色や茶色の葉が地面へと静かに舞い落ち、頭上の枝々を風が渡っていた。ミッキーは一歩踏み出し、短く息を吸い込むと、わずかに震えながらも澄んだ迷いのない声で言った。",
+              "—— ジン……好きだ。",
+              "ジンは数秒間動きを止めた。慌てることも表情を変えることもなく、ただ静かな海の深みをたたえた眼差しでミッキーの目を見つめた。やがて穏やかに歩み寄ると、低く落ち着いた声で答えた。",
+              "—— 知ってるよ。ずっと前から君を見てた……僕も君が好きだ。",
+              "そのわずかな言葉は、冷たい街の真ん中でミッキーにとって小さな楽園のように感じられた。あの日から、日々のすべて、笑い声の一つひとつ、二人で歩いた道のりすべてが、決して色褪せることのない思い出になった。ジンは遠くから、あるいはすぐそばからミッキーを見守っていた。ミッキーが書くことに夢中になっているときはペンの動きを追い、疲れからうたた寝をすれば肩に上着をかけてやった。ジンの愛は、まるで守る影のようにいつもミッキーの後ろに添っていた。",
+            ],
+          },
+          {
+            id: "part-2",
+            shortTitle: "第二章",
+            heading: "第二章：すれ違いと十年の歳月",
+            paragraphs: [
+              "けれど愛が深く育つとき、そこには失うことへの恐れも伴う。歳月は流れ、二人は青春から大人へと歩みを進めた。その頃、ジンの肩に家族の問題と重い責任がのしかかる。大切な人を守り、繊細な事態を収めるため、彼はその時点ではミッキーに詳しく明かせない、苦しく秘密の決断を下さなければならなかった。",
+              "ある雨の日、ミッキーは途切れ途切れの会話と不完全な手がかりを耳にし、それをすっかり誤解してしまった。これまで見守り寄り添ってくれた日々は単なる遊びか興味に過ぎず、ジンが打ち明けた想いも、いざという時に背を向ける空虚な言葉だったのだと思い込んだのだ。ミッキーの心は内側から砕けた。守ってくれると信じていた影が、突然冷たく見知らぬ他人のように思えた。",
+              "ミッキーはその傷に耐えられず、ジンの前で弱々しく立ちたくもなかった。説明の機会を与えることも、言い訳に耳を傾けることもなく、彼は去ることを決めた。静かな夜、街が眠りに沈むなか、荷物をまとめて重い心を抱えたまま町を後にした。",
+              "十年が過ぎた。",
+              "人が変わり、働き、倒れ、また立ち上がるには十分な十年だったが、傷のなかには表面だけを時が覆い、奥底までは癒やせないものもある。ミッキーは別の街で新しい人生を築き、努力と鋭敏さ、たゆまぬ働きによって仕事の世界で頭角を現した。一方のジンも、ミッキーを探し求めて叶わなかったのち、仕事と経営に身を投じながら、心の奥ではなぜあのように去ったのかという問いを抱え続けていた。",
+            ],
+          },
+          {
+            id: "part-3",
+            shortTitle: "第三章",
+            heading: "第三章：会議室と面影",
+            paragraphs: [
+              "都心の高層にある大きく近代的な会社では、活気と報告書、素早い判断が渦巻いていた。ジンはその会社の総支配人――生真面目で細心、外見は冷徹であり、社員たちが執務室に入る前に何度も頭の中で言葉を練り直すほどの威厳を備えていた。",
+              "その頃、実力と豊富な経験を認められ、ミッキーは主要部門の一つの責任者として迎えられた。",
+              "マネージャーや部門長が集まる全体会議の初日、会議室の扉が開き、仕立ての良いフォーマルな装いのミッキーが、片手にファイル、もう片手にノートパソコンを抱えて入室してきた。自部門の報告を行うためだ。",
+              "長いテーブルの上座にジンは座っていた。ミッキーに目を留めた瞬間、手元のペンの動きが止まる。十年ぶりだ……立ち姿も、瞳の奥の光もあのままだ。もっとも今は、より成熟し、決断力と落ち着きを備えた男になっている。ジンは素早く感情を抑え、ミッキーが自分に気づくはずはないと悟り、動揺の気配を見せなかった。",
+              "ミッキーはジンを見つめ、冷ややかで礼儀正しい口調で言った。",
+              "—— おはようございます、ジンさん。私の部門の報告の準備はできています。",
+              "ジンはわずかに頷き、低く冷たい声で言った。",
+              "—— 座りたまえ。君の部門がどれほどの重圧に耐えられるか、見せてもらおう。",
+              "上座から鋭く意味ありげな眼差しを向けるこの男が、十五歳の日に抱きしめ、十年前に心を砕いて別れたあのジンだとは、ミッキーはまだ知らなかった。",
+            ],
+          },
+          {
+            id: "part-4",
+            shortTitle: "第四章",
+            heading: "第四章：厳しい試練と隠された手助け",
+            paragraphs: [
+              "あの日から、ミッキーの仕事は終わりのない試練へと変わった。マネージャーとして、ジンは最も重い業務や絡み合った案件、そして極端に短い期限をミッキーのチームに課した。プロジェクトが難航したり大きな負荷がかかったりするたびに、真っ先にミッキーの部門の名が挙がった。",
+              "ジンの心のなかには、痛みと怒りが渦巻いていた。理由も別れの言葉もなく十年間置き去りにされた痛みと、どれほど簡単に自分を消し去り、自分なしで生きてこられたのかという怒りだ。自分がこの十年間背負ってきた重みをミッキーにも味わわせたかった。遠くでジンの心がすり減ったように、仕事の重圧に疲弊させたいと思ったのだ。",
+              "ミッキーは夜遅くまでオフィスに残った。データ表や財務報告、相次ぐ会議はしばしば午前零時を過ぎた。疲労と寝不足のあまり机に突っ伏すと、すぐそばで誰かが見守っているような、正体不明の不思議な感覚が胸に湧くことがあった。",
+              "実際、他の社員たちが帰ったあと、ジンはしばしばミッキーの区画へと足を運んでいた。ミッキーが驚くほど整然と並べた書類や表に目をやり、会議では厳しく批判的でありながら、人知れず陰で静かに手を貸していたのだ。",
+              "あるときは、朝の会議でミッキーが困らないよう、確認済みの重要な数値を共有ファイルに忍ばせた。またあるときは、寒さと疲れで眠り込んでしまったミッキーのために開いた窓を閉めたり、肩に軽いブランケットをかけたりしてから、痕跡を残さず自分の部屋へ戻った。",
+              "誰がそんなことをしているのかミッキーは知らなかったが、心の奥では名状しがたい安心感が育ち始めていた。",
+            ],
+          },
+          {
+            id: "part-5",
+            shortTitle: "第五章",
+            heading: "第五章：雨の夜と芽生えた疑念",
+            paragraphs: [
+              "ある晩、激しい雨が降り注ぎ、雷鳴が街の空を震わせていた。オフィスは静まり返り、ミッキーの区画にわずかな明かりが残るだけだった。翌朝発表予定の大型プロジェクトが、技術トラブルでデータの多くを失ってしまった。ミッキーが焦りとともに復旧を急いでいると、部門の扉が開き、ジンが入ってきた。",
+              "ミッキーは素早く立ち上がり、疲れた声で言った。",
+              "—— ジンさん、遅くまで残ってすみません。システムに不具合が出て、今直しているところです。",
+              "ジンは歩み寄り、パソコンの画面をちらりと見てからミッキーに向き直った。これまでのなかで初めて、ジンの声から厳しい冷たさが抜け、深く異なる響きを帯びていた。",
+              "—— いつまで一人で自分をすり減らすつもりだ？ 手に負えなくなったとき、なぜ助けを求めない？",
+              "ミッキーは顔を上げ、ジンの目を見た。薄暗い雨の光のなかで、その眼差しが一瞬、妙に懐かしく感じられた。思考を振り払うように、皮肉と疲労を滲ませて答えた。",
+              "—— この会社では、何事も代償なしには得られませんから、ジンさん。重い荷物が来れば、僕が背負うしかないんです。",
+              "ジンは深く息を吸い込んだ。珈琲と雨の匂いが二人の間で混じり合うほど近くに歩み寄り、静かな声で言った。",
+              "—— 重い仕事を任せる人間が、実は誰よりも君を気にかけていないとも限らない……君が何も知らなくても、ね。",
+              "ミッキーは息を呑んだ。ジンの言葉は、頭の中の閉ざされた扉を回す鍵のように響いた。顔の輪郭や立ち姿、話すときに瞳の奥で揺れる不思議な静けさを見つめる。ミッキーの心臓がいつもと違う音を立てた。十年ぶりに、見過ごせない問いが浮かんだのだ。",
+              "この人が……かつてプラタナスの木の下で「僕も君が好きだ」と言った、あのジンなのだろうか？",
+              "雨の夜、過酷な業務の重みと過去の記憶の影のあわいで、ミッキーとジンの物語は新たな境界に立っていた。十年の秘密が、少しずつ光に触れようとしていた。",
+            ],
+          },
+          {
+            id: "part-6",
+            shortTitle: "第六章",
+            heading: "第六章：三日間の休暇と夜の静かな声",
+            paragraphs: [
+              "その雨の夜、ジンは画面とミッキーの疲れた顔を数秒見つめると、冷徹な上司という普段の姿からは少し離れた、柔らかな声で言った。",
+              "—— もういい。仕事は切り上げて帰りたまえ。三日間休みをとるんだ。すっかり疲れ切っている。",
+              "ミッキーは最初、仕上げると言おうとしたが、ジンの瞳に宿る静かな決意を見て、この指示が正しいと悟った。ファイルを閉じ、おやすみなさいと告げて家路についた。",
+              "家に着いた頃には午前零時を回っていた。家は深い静寂に包まれ、両親は眠り、窓を打つ小雨の音だけが聞こえていた。ミッキーは静かに自室へ入り、ドアを閉めて窓辺のソファに腰を下ろした。眠気は訪れなかった。体の疲れは、十年ぶりに記憶と向き合った心の痛みに取って代わられていた。",
+              "ガラスの向こうの闇を見つめ、目に見えない影に語りかけるように、ごく小さな声でつぶやいた。",
+              "—— ジン……今どこにいるのかわからない。生きているのか、死んでいるのかも……でも、僕の心はまだ君のために鼓動している。それなのに、もう二度と会いたくないし、話したくもない。",
+              "その言葉は唇に重く沈んだ。古い愛と古い傷、そして十年間自分を守り続けてきた防衛の誓いが混ざり合っていた。",
+              "三日間のあいだ、ミッキーの思いは何度もジンへと戻った。窓辺に座れば雨音が過去を呼び起こし、市場を歩いたり古い公園や冷たい小路を通り過ぎたりすれば、あらゆる場所や香りや日差しが、十五歳の頃と恋の始まりの記憶を蘇らせた。無垢な笑い声、プラタナスの木の下での語らい、決して変わらないと信じていた純粋な想い。三日が過ぎ、甘い記憶と現在の冷たさの狭間で、ミッキーは職場へ戻る支度を整えた。",
+            ],
+          },
+          {
+            id: "part-7",
+            shortTitle: "第七章",
+            heading: "第七章：サリンと空気を変えた会議",
+            paragraphs: [
+              "四日目の朝、ミッキーが会社に戻り自部門へ足を踏み入れると、三歳年下の青年サリンが歩み寄ってきた。サリンは明るく活発で、冗談や軽口で周囲を笑わせる存在だった――そうした諧謔の前でも常に無口で真摯なジンを除いては。",
+              "サリンは弾むような声で素早く言った。",
+              "—— おいミッキー！ ボスから会議だって言われたよ、急ごう！",
+              "ミッキーは少し微笑み、二人は並んで会議室へ向かった。中に入って席に着くと、会議が始まった。テーブルの上座から、ジンは穏やかだが冷たい表情で一同に向けた。",
+              "—— ミッキーは最近、難題をこなし、この役目にふさわしいことを証明した。今日からは、折に触れて彼の業務を手伝うように。",
+              "ミッキーは一瞬驚いた。ジンが公の場で正式に努力を認め、協力を求めたのは初めてだったからだ。",
+              "そのとき、サリンが冗談めかして臆せず手を挙げた。",
+              "—— おいジンさん！ 僕、この優しい人のアシスタントになるよ。少なくともあなたみたいに冷たくて無情じゃないし！",
+              "会議室の数人がくすりと笑ったが、ジンの表情は一瞬で硬く暗くなった。ジンにとってその冗談は軽い言葉ではなく、内面を刺して古傷を疼かせた。サリンが知らず知らずのうちに、ジンが長年恐れてきた核心――ミッキーが自分を冷たく無感情だと決めつけているという事実――に触れたかのようだった。",
+              "ジンはサリンとミッキーを鋭く見つめ、冷たくぶっきらぼうに言った。",
+              "—— 好きにしたまえ。",
+              "そう言うと立ち上がり、それ以上何も言わずに会議室を出ていった。",
+              "ミッキーはその場に残り、決定を喜んだ。肩の荷と重圧がずっと軽くなると感じ、サリンがアシスタントについたことでほっと息をついた――ジンの決断と突然の怒りの裏で、愛と痛みの静かな戦いがなお続いていることも知らずに。",
+            ],
+          },
+          {
+            id: "part-8",
+            shortTitle: "第八章",
+            heading: "第八章：新しい仲間と孤独なテーブル",
+            paragraphs: [
+              "手助けが始まった日から、ミッキーの肩にかかる重圧は少し和らぎ、息をつきやすくなった。ほどなくして、ミッキーとサリンは、リー・ウォン、バン・シー、ギョンという三人の同僚と親しい友人になった。仕事中は誰一人孤立しないよう支え合い、休憩や食事の時間にはいつも一緒に席に着いた。笑い声や語らい、時折のからかいが、その部署の空気を明るく温かくしていた。",
+              "ある日の昼食時、仲間たちが話しながら食べていると、ミッキーの目がホールの隅にある離れたテーブルを捉えた。ジンがそこに一人で座っていた。目の前にはごくわずかな料理があるだけで、合間には煙草をくゆらせ、黙って遠くの地平を見つめていた。",
+              "ミッキーは驚いて仲間たちに尋ねた。",
+              "—— ジンさんって、いつも一人で食事をするの？",
+              "リー・ウォンが頷いて言った。",
+              "—— ええ、いつも一人よ。それに不思議なのは、食べる量がとても少なくて煙草ばかり吸うこと。まるで食事なんて二の次みたい。",
+              "バン・シーとギョンも同じことを確かめた。その瞬間、サリンがいたずらっぽい光を宿した悪戯な笑みを浮かべて立ち上がり、大きな声で言った。",
+              "—— おいみんな！ 今からジンさんのところへ行って、笑わせてやるよ！",
+              "ミッキーは慌てて心配そうに声をかけた。",
+              "—— おいサリン、あの日の会議でどれだけ怒られたか忘れたの？ 行くのはやめろ、トラブルになるぞ！",
+              "サリンはミッキーの肩を無造作に叩き、気楽に答えた。",
+              "—— おいミッキー、君はまだ新参者だな！ 見ていろよ、どうやって笑わせるか。",
+            ],
+          },
+          {
+            id: "part-9",
+            shortTitle: "第九章",
+            heading: "第九章：心を砕いた冗談",
+            paragraphs: [
+              "サリンはジンのテーブルへと歩いていった。そばに着くと、半ば改まったからかうような態度で立ち、言った。",
+              "—— こんにちは、旦那さん！ あなたがジンさんですか？",
+              "ジンは顔を上げたが、冷たく深い眼差しを一度向けただけで何も答えなかった。サリンは止まらず続けた。",
+              "—— すごくタフだって聞いたけど、何かを恐れているみたいだね！ 子どもの頃に誘拐されたことでもあるの？",
+              "その瞬間、電流が体を駆け抜けたかのように、ジンは弾かれたように立ち上がった。その言葉は開いた傷口に塩を塗るようだった。十年前、あの苦いすれ違いが彼の人生を根底から変えてしまい、今も胸の奥には言葉にできない問いと痛みが残っていた。激しい怒りに駆られたジンは、サリンの頭を掴んでテーブルに押しつけ、強く殴りつけようと手を振り上げた。",
+              "遠くから見ていたミッキーは全力で駆け寄り、必死に訴えた。",
+              "—— ジンさん、許してやってください！ まだ若くて、何を言っているかわからないんです！",
+              "ミッキーの声と、サリンをかばって割って入った姿は、怒りの渦中でジンの胸に刃のように突き刺さった。ジンは数秒間固まり、手を震わせながら、心のなかで確信してしまった。ミッキーはサリンに心を許し、年下の彼に恋をしているのだ――だからこそ、これほど必死に駆けつけてかばったのだと。その思いが、これまで以上にジンの心を打ち砕いた。",
+              "ジンはサリンを離し、一歩引くと、光のかけらもない苦く虚ろな笑みを浮かべ、それ以上何も言わずに足早にホールを出ていった。",
+              "ミッキーとサリンが仲間の元へ戻ると、リー・ウォン、バン・シー、ギョンは心配そうに見つめながら言った。",
+              "—— 行くなと言ったのに、聞く耳を持たないんだから！",
+              "サリンは怒りと動揺の残る顔で、苛立たしげにつぶやいた。",
+              "—— 事情があって無理をしているわけじゃなければ、こんなところで働くものか！",
+              "あの日から、ジンとミッキー、そしてサリンの三角関係に新たな緊張と痛みが芽生えた。この新たなすれ違いがどれほど深く心を切り裂くか、誰にもわからなかった。",
+            ],
+          },
+          {
+            id: "part-10",
+            shortTitle: "第十章",
+            heading: "第十章：絶望と痛みの狭間の決断",
+            paragraphs: [
+              "日を追うごとにジンとミッキーの距離は広がり、ジンの内側には深い闇のように絶望が広がっていった。冷たさと厳格さで自分を守ろうとしても、仲間と過ごすミッキー――とりわけサリンをかばう姿を見るたび、二度目にも彼を失いつつあるように感じられた。",
+              "ついにジンは決意した。この厳しい沈黙を終わらせ、ミッキーのもとへ行き、「僕は君が置き去りにしたジンだ」とはっきり告げようと。真実だけが二人の間の冷たい壁を壊せるかもしれない、たとえそれが自分に不利な結果になろうとも、と思ったのだ。",
+              "ジンは部署の扉の前に立ち止まり、心を落ち着かせるように息を吸い込んだ。十年間まとってきた冷たい仮面を脱ぎ捨てるかのようだった。中を覗くと、まずミッキーの笑い声が聞こえてきた。ミッキーは明るい顔で笑い、仲間と温かく語り合っていた。けれどまさにその瞬間、ジンはサリンが親しげに近づき、不意にミッキーへキスをするのを目撃した。",
+              "ジンにとってその光景は、部屋の空気がすべて奪われたかのように感じられた。声も出せず、待つこともできなかった。素早く背を向けると、会社を飛び出した。車に乗り込みドアを閉めると、長年身を包んできた落ち着きと威厳は完全に崩れ去った。ハンドルに顔を伏せ、車内で激しく泣いた。ミッキーを永遠に失い、もうミッキーの心には自分の居場所など残っていないと思ったのだ。",
+            ],
+          },
+          {
+            id: "part-11",
+            shortTitle: "第十一章",
+            heading: "第十一章：拒絶と雨の中の光景",
+            paragraphs: [
+              "部屋のなかで、ミッキーは怒りと狼狽をもってサリンから身を引き、言った。",
+              "—— 何をするんだ？ 酔っているのか？",
+              "サリンは感情を込めた瞳のまま、動じることなくはっきり答えた。",
+              "—— 好きだ。",
+              "ミッキーは一瞬言葉を失った。こんな気まずい場面での告白が、彼を深く悲しませた。低く詫びるような声でサリンに告げた。",
+              "—— 君は僕にとって大切な友人であって、恋人じゃない。ごめん、サリン……僕はもう恋をしないと決めているんだ。",
+              "ミッキーはそれ以上そこにいられなかった。胸が重く、奇妙な圧迫感に襲われていた。急いで部屋を出ると、新鮮な空気を吸おうと建物の外へ向かった。外に出ると、すぐ近くに停まっているジンの車が目に入った。窓越しに、ジンが車内で煙草を吸いながら泣いているのが見えた。",
+              "しかし、ジンが顔を上げてミッキーに気づいた瞬間、エンジンをかけて猛スピードで走り去ってしまった。",
+              "ミッキーはその場に立ち尽くし、ゆっくりと手を下ろしながら、ジンの車が消えた道路を見つめた。なぜジンは泣いていたのか？ なぜ自分を見た途端、あれほど急いで走り去ったのか？ その光景はミッキーの頭のなかに奇妙で深い謎として残り、初めてミッキーの心を強く揺さぶった。",
+            ],
+          },
+          {
+            id: "part-12",
+            shortTitle: "第十二章",
+            heading: "第十二章：酒と秘密の歌、そして泥酔",
+            paragraphs: [
+              "その夜、ジンは心を砕かれ、疲れ果てて帰宅した。会社のなかで目撃したサリンとミッキーのキスは、内なる希望をすべて打ち砕いてしまった。何年も愛し、暗闇から見守ってきた人が、今や誰かの恋人となり、誰かの腕のなかで笑っている。その思いが、これまで以上にジンの心を寸断した。",
+              "家に留まることはできなかった。部屋の壁が檻のように胸を締めつけた。どこかへ飲みに行って酔い潰れようと決めた。酒なら、少なくとも数時間は胸の深い痛みを麻痺させてくれるかもしれないと思ったのだ。",
+              "その頃、勤務時間は終わり、ミッキーはサリン、リー・ウォン、バン・シー、ギョンとともに、気分転換と息抜きのために同じ酒場へとやって来ていた。薄暗い照明と低い音楽のなかを進むと、隅に座ってすっかり酔い潰れたジンが目に入った。誰にも理解できない歌を、ろれつの回らない痛みに満ちた声で歌い、ただ次の言葉だけを繰り返していた。",
+              "—— 木が証人だ……木が証人だ……僕は犠牲になった……ああ木よ、僕は犠牲になった、ああ木よ……",
+              "その傷ついた歌声と奇妙な歌を聞き、ミッキーのなかでジンへの深い憐れみがこみ上げた。この人は心の奥にとても深く苦いものを抱えていると感じたのだ。仲間たちの驚きも意に介さず、ミッキーは立ち上がってジンのもとへ行き、脇へ連れ出してあのように歌うのをやめさせようとした。",
+            ],
+          },
+          {
+            id: "part-13",
+            shortTitle: "第十三章",
+            heading: "第十三章：酒場での対峙",
+            paragraphs: [
+              "目の前に立つミッキーに気づくと、ジンは赤く充血した酔いの目で見上げ、怒りと痛みの混じった声で言った。",
+              "—— おいっ……どけよ！ 放っておいてくれ、君が僕を放っておいたように！",
+              "ミッキーは優しく心配そうに手を伸ばした。",
+              "—— ジンさん、お願いです……僕ですよ、ミッキーです。降りてください、正気じゃありません。",
+              "ジンは首を振って聞き入れようとしなかったが、ミッキーは周囲の助けも借りて彼を降ろし、そこで目の前に立つサリンに目を留めた。",
+              "嘲りと怒りに満ちた苦笑いと笑い声を漏らしながら、ジンはサリンを見て言った。",
+              "—— さあ来いよ、サリン、さあ……冗談を言ってみろよ！ なんで今日は黙っているんだ、あ？ それとも恋人に舌でも縛られて、一言も言えないのか？！",
+              "これまでの出来事や緊張で限界に達していたサリンは、その言葉に激昂して一歩踏み出し、言った。",
+              "—— おいジン、気をつけろよ！ ものの言い方に気をつけろ！",
+              "ジンは突然、迷いもなくサリンのシャツの襟を掴んで強く引き寄せた。張り詰めた危うい一瞬、サリンは振りほどこうと全力を込めてジンを突き飛ばした。ジンはバランスを崩して後ろへよろめき、床に激しく転倒して頭を縁に打ちつけ、その場で意識を失った。",
+              "酒場に恐ろしいほどの静寂が広がった。ミッキーは意識を失ったジンと怒りに震えるサリンを前に呆然とし、この災厄の夜がどう終わるのかわからなかった。",
+            ],
+          },
+          {
+            id: "part-14",
+            shortTitle: "第十四章",
+            heading: "第十四章：古いラジオと病院への道",
+            paragraphs: [
+              "酒場のなか、誰もが数秒間立ち尽くした。サリンは動揺と後悔を滲ませた顔で一歩引き、震える声で言った。",
+              "—— ここまでなるつもりじゃなかったんだ……本当に、こんなこと望んでいなかった！",
+              "ミッキーは切迫し、焦りに満ちた声で仲間たちに呼びかけた。",
+              "—— 病院へ運ぶのを手伝って！ 急いで！",
+              "リー・ウォン、バン・シー、ギョンの力を借りて、意識のないジンを彼自身の車に乗せた。ミッキーは運転席に座り、ハンドルを握った。エンジンをかけて走り出したとき、突然カーラジオがついた。車内に広がったのは、十五歳の頃、密かに心の中でジンを愛していたときにミッキーがよく聴いていたあの歌の旋律と歌声だった。",
+              "衝撃と緊張に満ちたその瞬間、歌は時の扉を開いたかのように響いた。ミッキーの手足は震え始め、目には涙が溢れ、奇妙な戦慄が全身を走った。後ろから仲間たちが叫んだ。",
+              "—— おいミッキー！ 急げ、出血がひどいぞ！ おいミッキー！",
+              "その叫びがミッキーを現実に引き戻した。アクセルを踏み込み、病院に着くまで街路を駆け抜けた。到着するとすぐにジンを運び込み、医師と看護師たちが処置と止血にあたった。",
+            ],
+          },
+          {
+            id: "part-15",
+            shortTitle: "第十五章",
+            heading: "第十五章：暗闇のなかのタトゥー",
+            paragraphs: [
+              "医師たちがジンを処置室へ運び、容態がある程度落ち着くと、ミッキーは仲間たちに向き直った。",
+              "—— おいみんな、君たちは帰って休んでくれ。僕はここに残って看病するよ。",
+              "罪悪感に苛まれるサリンが小さな声でつぶやいた。",
+              "—— いや、僕のせいなんだ……僕はここにいるよ。",
+              "ミッキーはサリンを見つめ、率直で穏やかな口調で言った。",
+              "—— ジンが目を覚ましたとき、一番見たくないのが君だ。今はこれ以上こじらせないようにしよう。",
+              "仲間たちは別れを告げて去り、ジンの経過観察室にはミッキー一人だけが残った。看護師やスタッフがジンの服を病院着に着替えさせているとき、ミッキーの目に、ジンの体にある見覚えの深い印が留まった。心臓が跳ね、深い疑念が心のなかに芽生えた。",
+              "夜更け、部屋が静まり返り、わずかな薄明かりだけが残る頃、ミッキーは静かに立ち上がり、ジンの体にある印が何なのか確かめようと近づいた。よく見ると、それは自分自身の名前だった――かつて十五歳の頃、ミッキーとジンが密かに、果てしない愛を込めてお互いの肌に彫り込んだあの名前だ。",
+              "ミッキーは大きな衝撃に打たれて一歩後ずさった。息が胸につかえる。あの夜のこと、すべての記憶、すべての眼差し、すべての歌が一気に押し寄せてきた。どうすればいいのか、泣くべきか、何を言うべきかわからない。かすれ震える声で自分に問いかけた。",
+              "—— これが……僕のジンなのか？ いや、現実じゃない……夢だ、そんなはずはない……",
+              "激しい動揺に押しつぶされそうで、ミッキーは部屋に留まれず、急いで外へ出て廊下の椅子に座り、夜明けが来るのを待った。",
+            ],
+          },
+          {
+            id: "part-16",
+            shortTitle: "第十六章",
+            heading: "第十六章：新しい朝と静かな告白",
+            paragraphs: [
+              "朝になり、病院の廊下に日の光が広がる頃、ミッキーはジンの食事を持って病室へ入った。ジンは目を開け、周囲を少し見回してからミッキーに向き直り、か細い声で言った。",
+              "—— ミッキー……僕はどこにいるんだ？ 何があったんだ？",
+              "ミッキーは近づき、昨夜の出来事を優しく誠実に語ったあと、懇願するように言った。",
+              "—— サリンのことはどうか責めないでください。彼のせいじゃないんです……あの瞬間、僕たちはみんな冷静さを失っていました。",
+              "そのとき、ジンは手を伸ばしてミッキーの手を握った。疲れてはいるものの問いかけるような瞳でミッキーを見つめ、尋ねた。",
+              "—— 昨夜、君に何かほかのことを言っただろうか？",
+              "ミッキーは首を横に振った。",
+              "—— いいえ……どうしてですか？ 何を言いたかったんですか？",
+              "ジンは少し間を置き、かすかで穏やかな微笑みを浮かべた。",
+              "—— なんでもない……それより、サリンのところへ行ってやってくれ。悲しまないようにね。彼の方が君を必要としているから、僕よりも。",
+              "ミッキーは素早く首を振り、ジンの手を強く握り返して確信を込めて答えた。",
+              "—— いや、違います……二人とも僕の友人ですが、僕には彼よりもあなたの方が僕を必要としているように見えます。",
+              "ジンの瞳が比類ない喜びに輝いた。十年の痛みと待機の末、心のなかに初めて光が灯ったのだ。希望に満ちた笑顔で尋ねた。",
+              "—— つまり……君たちは恋人同士じゃないのか？",
+              "ミッキーははっきりと、深い想いを込めて答えた。",
+              "—— いいえ。ねえ、ジンさん……僕は一度だけ恋をして、もう二度とはしないつもりです。",
+              "愛に満ちた瞳で、十年の冷たさを溶かすような柔らかな声で、ジンは言った。",
+              "—— 僕も一度だけ恋をした……そして、一度しか愛さない。",
+              "薬の香りと朝の光のなかで、十年の距離とすれ違いの壁が完全に崩れ始め、十五歳から始まった愛が痛みを抜けて真実へと歩み出していた。",
+            ],
+          },
+          {
+            id: "part-17",
+            shortTitle: "第十七章",
+            heading: "第十七章：ブレスレットとアレックスの名",
+            paragraphs: [
+              "病院での手続きがある程度落ち着き、ジンに休息が必要となったため、ミッキーは病院の喧騒を離れて静かに回復できるよう、彼を家へ連れ帰ることにした。家のなかで、ジンがソファに座って深く息をついていると、ミッキーの目に、ジンの手首に残るブレスレットが留まった。ミッキーの名前が刻まれた、簡素だが深く馴染みのあるブレスレット――かつて青春時代にミッキー自身が贈ったものだ。",
+              "ジンはブレスレットを見つめ、それからミッキーを見て、疲れてはいるものの意味深な声で尋ねた。",
+              "—— 覚えているか？",
+              "ミッキーは目を逸らせなかった。喉が詰まり、ジンは十年の距離を滲ませた低い声で続けた。",
+              "—— 僕だよ、ミッキー……なぜ僕を置いていったんだ？",
+              "心のなかで古傷が再び開いたかのように、ミッキーはなぜ去ったのかを思い出した。ジンが自分を愛しておらず、暇つぶしに一緒にいただけだと、そしてアレックスという別の少年を愛していると思い込んでいたあの日のことを。ミッキーはわずかに震える疑念の声でそれを口にしたが、ジンは穏やかにはっきりと答えた。",
+              "—— それは君の聞き違いだ。アレックスが僕を好きだったのは本当だが、僕は君だけを愛していると彼にはっきり伝えた。",
+              "少し話し合い、互いを理解しようと努めたものの、ミッキーはまだ傷つき疑いを抱いており、完全には信じきれなかった。あの日から、会社の表向きの日常は徐々に元に戻り、仕事もこれまでと大きく変わらず進んでいったが、ミッキーとジンの間にはすぐには溶けない冷気が残っていた。",
+            ],
+          },
+          {
+            id: "part-18",
+            shortTitle: "第十八章",
+            heading: "第十八章：一週間後と予期せぬ光景",
+            paragraphs: [
+              "あの対話から一週間が過ぎた。その間、ミッキーは毎晩ジンの言葉とあのブレスレットについて深く考えた。ついに心は和らぎ、和解して二人の間の距離を終わらせるため、ジンの家へ行くことを決めた。",
+              "ある夕暮れ、ミッキーはジンのドアの前に立ち、深く息を吸った。ドアを開けると、ある光景が彼の目を凍りつかせた。別の男がそこにいて、ジンの唇にキスをしていたのだ。",
+              "ミッキーにとってその光景は落雷のようだった。脇に置こうとしていた疑念や恐れが、一瞬にして爆発した。怒りと傷心と苦々しさに圧倒され、もう一言も発することなく、ミッキーは踵を返して足早に立ち去った。",
+              "動揺し、同じすれ違いによって三度目にもミッキーを失いたくなかったジンは、慌てて後を追い、引き止めて説明しようと声を上げながら駆け出した。ミッキーの怒りと、追いつこうとするジンの必死の走りが、街路で交錯し始めた。",
+            ],
+          },
+          {
+            id: "part-19",
+            shortTitle: "第十九章",
+            heading: "第十九章：街路の疾走とアレックスの追放",
+            paragraphs: [
+              "ミッキーの足音が、冷たく湿った舗道に速く響いた。あの光景からも、十年の痛みからも、さらには自分自身の心からも逃げ出そうとするかのように。息は弾み、瞳は怒りと衝撃にきらめいていた。",
+              "後ろではジンが全力を振り絞って走っていた。同じすれ違いでミッキーがまた遠ざかってしまうのではないかという恐れが、彼の冷静さも威厳もすべて奪い去っていた。通りの突き当たりでジンは追いつき、息を切らしながらミッキーの手首を掴んで引き止めた。",
+              "ジンは痛みと無力感に満ちたかすれ声で言った。",
+              "—— ミッキー、止まってくれ！ なぜ君はいつも物事を誤解するんだ？",
+              "ミッキーはジンの掴む腕を力いっぱい振りほどき、一歩下がると、涙と怒りに満ちた目で見つめた。夜の冷気のなかで声が震えていた。",
+              "—— 誤解だって？ 自分の目で見たもののどこが誤解だというんだ？ また僕を傷つけようとしたんだ……十年前と同じように、また僕を弄ぼうとしたんだ！",
+              "ジンは首を振り、近づこうとした。",
+              "—— そうじゃないんだ、ミッキー、誓ってそうじゃない……ほんの数分だけでいい、話を聞いてくれ、説明するから！",
+              "けれどミッキーにはもう、どんな言い訳を聞く力も残っていなかった。かつて世界のすべてが宿っていると思ったジンの瞳を見つめ、砕けた心で言った。",
+              "—— 説明するべきことなんて何もないよ、ジン。もう終わりだ。",
+              "ミッキーは背を向け、暗い街路のなかへと素早く姿を消した。ジンはその場に立ち尽くし、力なく腕を下ろしながら、病院で芽生えたわずかな希望が一瞬で灰になるのを感じた。",
+              "深い悲しみと沈鬱さを抱えて家へ戻った。ドアを閉めるや否や、ホールの真ん中にアレックスが立っており、冷たく無造作な皮肉の笑みを浮かべて言った。",
+              "—— 誰だったんだ？ ミッキーだったのか？ なんだ……これだけの年月が経っても、まだ忘れられないらしいな？",
+              "その瞬間、ジンの内に溜め込まれていたすべての怒りと痛みと無力感が噴き出した。考える間もなく歩み寄り、アレックスの頬を力いっぱい平手打ちしてよろめかせた。",
+              "家の壁を震わせるほどの大声で、怒りを込めて怒鳴りつけた。",
+              "—— 僕の家に何の用だ？ 許可もなく入り込み、僕の人生に首を突っ込むとはどういうつもりだ？ 十年前、君のせいで僕はすべてを失ったんだ。二度と同じことを繰り返させるものか！",
+              "やがてアレックスの腕を強く掴み、ドアの方へと引きずって家から追い出し、後ろ手でドアをしっかりと閉めた。",
+            ],
+          },
+          {
+            id: "part-20",
+            shortTitle: "第二十章",
+            heading: "第二十章：支配人室での告白と新たな同盟",
+            paragraphs: [
+              "その夜、ジンは朝まで一睡もしなかった。記憶と、ミッキーを永遠に失う恐怖のあわいで生きていた。朝、会社に着いたとき、彼はもはや壁の後ろに感情を隠そうとするかつての冷たく閉ざされた男ではなかった。",
+              "自室へ入り、席に着くと、電話でサリンを呼び出した。数分後、サリンは少し驚いたような、それでも穏やかな表情で入室し、机の前に立った。",
+              "ジンは深く息を吸い込み、サリンを見つめ、役職上の堅苦しさをすべて脱ぎ捨てた柔らかな声で言った。",
+              "—— ねえ、サリン……最近、君と僕の間で起きたこと、許してくれ。",
+              "サリンは眉を上げたが、ジンは続けた。初めて他人に真実を語ろうと決めたのだ。",
+              "—— 十年前、ミッキーと僕は恋人同士だった。彼は僕のすべてだった……だから、君が彼に近づき、彼が君をかばうのを見たとき、耐えられなくて自制心を失ってしまったんだ。",
+              "サリンは数秒間驚きのあまり立ち尽くした。ジンの奇妙な緊張や行動のすべてが、頭のなかで一気につながった。やがて温かく誠実な笑みを浮かべ、穏やかに言った。",
+              "—— ジンさん、僕はもう何もかも忘れていて、恨みなんて少しもありません。正直、あの怒りの裏にはもっと深いものがあると感じていました……さあ、僕に何をしてほしいか言ってください。",
+              "ジンは希望と懇願を込めた瞳でサリンを見つめた。",
+              "—— ミッキーを説得して、僕と話しに来るようにしてくれないか？ 今はまた別のすれ違いで、ひどく怒っていて話すら聞いてくれないんだ。",
+              "サリンは明るく自信に満ちた笑みで頷いた。",
+              "—— 任せてください、ジンさん……それは僕の役目です。",
+            ],
+          },
+          {
+            id: "part-21",
+            shortTitle: "第二十一章",
+            heading: "第二十一章：オフィス近くの酒場での夜と明かされる真実",
+            paragraphs: [
+              "サリンはためらうことなく仲間たち――リー・ウォン、バン・シー、ギョン――を呼び出し、言った。",
+              "—— ミッキーのところへ行って、気分転換と気晴らしに一緒に出かけようって誘おう。",
+              "仲間たちはミッキーのもとへ行き、納得するまで真剣に勧めた。仲間の愛情と熱意に押され、ミッキーは折れた。サリンは静かに素早くジンのもとへ行き、告げた。",
+              "—— ジンさん、今夜ミッキーをオフィス近くの酒場に連れて行きます。あなたもそこへ行って、一緒に座ってください。",
+              "ジンは希望に満ちた瞳で見つめ、言った。",
+              "—— わかった。そこへ行こう。",
+              "夜が訪れると、ミッキーは仲間たちと酒場へ向かった。しかし、ミッキーがジンを見つけた途端、明るさは反発と冷たさに変わり、仲間たちに言った。",
+              "—— 帰るよ、座らない！",
+              "仲間たちは引き止め、驚いて尋ねた。",
+              "—— どうしたんだ？ なんでそんなに互いに怒っているの？",
+              "緊張をほぐそうと、サリンは軽く冗談を言った。",
+              "—— おいっミッキー！ 今じゃジンさんが優しくなって、君の方が冷たくて無情になったって知ってる？ どうしたんだ、魂でも入れ替わったのか？！",
+              "その言葉にジンは笑い、言った。",
+              "—— そうだ、それが僕の知っているサリンだ！",
+              "けれど、ジンがミッキーの瞳にある怒りと冷たさを見たとき、唇の笑みは消え、無言になって俯いた。",
+              "その夜、一同は一緒に座って語り合った。サリンは会話のなかで、ミッキーとジンを和解させ、二人の間の沈黙の壁を壊そうと力を尽くした。やがてジンは立ち上がり、ミッキーを抱き寄せて、低く心のこもった声で言った。",
+              "—— ごめんよ、僕の愛しい人……僕たちは二人とも、互いを誤解していたんだ。",
+            ],
+          },
+          {
+            id: "part-22",
+            shortTitle: "第二十二章",
+            heading: "第二十二章：十年の指輪、対峙、そして川辺",
+            paragraphs: [
+              "ジンは一歩引くと、みんなの目の前で片膝をつき、ポケットに手を入れて指輪を取り出し、深い優しさと誠実さを込めて言った。",
+              "—— この指輪を十年間ずっと持っていたんだ……お願いだ、僕と結婚してくれないか？",
+              "ミッキーは驚き、息が胸につかえた。心臓が速く打ち、目には涙が溢れた。しかし、その優しい瞬間に、突然アレックスが入ってきて、冷たく無関心な口調で言った。",
+              "—— やあ……僕の居場所はあるかい？",
+              "ミッキーは怒りと揺るぎない決意を込めて彼を見つめ、言った。",
+              "—— 君の居場所なんてここにはない。出て行ってくれ！",
+              "アレックスはせせら笑った。",
+              "—— 後悔するぞ。そんな口のきき方をするな。",
+              "そのときジンは立ち上がり、落ち着いた威厳をもってアレックスの肩に手を置き、力強くはっきりとした声で言った。",
+              "—— ここで恥をかきたくなければ、出て行って僕たちを放っておけ。",
+              "アレックスにはもはや返す言葉がなかった。落胆と苛立ちを抱えて背を向け、酒場を出ていった。",
+              "アレックスが去ったあと、温かい静けさが戻った。涙に濡れた瞳と愛に満ちた微笑みでジンを見つめ、ミッキーは心からの「はい」でプロポーズに応えた。みんなが喜んで拍手を送り、二人を祝福した。",
+              "その後、ミッキーとジンは結婚の計画を立てた。水音とそよ風が穏やかで幻想的な情景をつくりだす川辺で、日差しに満ちた明るい日、二人は結婚した。その静謐な瞬間に、ミッキーはジンの瞳を見つめ、深く果てしない愛を込めて言った。",
+              "—— 許してね、僕の愛しい人。",
+              "川辺の開けた空の下、十年の距離と疑念と痛みとすれ違いを経て、ジンとミッキーの優しい愛の物語は、再会と永遠の安らぎのうちに幕を閉じた。",
+            ],
+          },
+        ],
+      },
+    };
+
+    // Application state for active language, theme, and reading font size
+    const state = {
+      lang: "en",
+      theme: "light",
+      fontSizeRem: 1.125,
+    };
+
+    const FONT_MIN = 0.95;
+    const FONT_MAX = 1.45;
+    const FONT_STEP = 0.075;
+
+    /**
+     * Applies the selected reading theme (light, sepia, dark) and updates button states.
+     */
+    function applyTheme(themeName) {
+      state.theme = themeName;
+      document.documentElement.setAttribute("data-theme", themeName);
+
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-theme-btn") === themeName;
+        btn.style.backgroundColor = isSelected ? "var(--bg-elevated)" : "transparent";
+        btn.style.outline = isSelected ? "1.5px solid var(--accent-primary)" : "none";
+      });
+    }
+
+    /**
+     * Updates the reading prose font size within safe bounds.
+     */
+    function updateFontSize(delta) {
+      const next = Math.min(FONT_MAX, Math.max(FONT_MIN, Number((state.fontSizeRem + delta).toFixed(3))));
+      state.fontSizeRem = next;
+      document.documentElement.style.setProperty("--reading-font-size", `${next}rem`);
+    }
+
+    /**
+     * Builds the chapter jump navigation links for both desktop sidebar and mobile drawer.
+     */
+    function renderNavigation(data) {
+      const tocList = document.getElementById("toc-list");
+      const sidebarToc = document.getElementById("sidebar-toc");
+      tocList.innerHTML = "";
+      sidebarToc.innerHTML = "";
+
+      // Prologue item
+      const prologueItem = {
+        id: "section-prologue",
+        label: state.lang === "en" ? "Prologue" : "序章",
+      };
+
+      const allNavItems = [
+        prologueItem,
+        ...data.chapters.map((ch) => ({
+          id: ch.id,
+          label: ch.heading,
+        })),
+      ];
+
+      allNavItems.forEach((item) => {
+        // Drawer link
+        const drawerLink = document.createElement("a");
+        drawerLink.href = `#${item.id}`;
+        drawerLink.textContent = item.label;
+        drawerLink.className = "block px-3.5 py-2.5 rounded-lg text-sm transition-colors truncate";
+        drawerLink.style.color = "var(--text-secondary)";
+        drawerLink.addEventListener("click", () => {
+          closeDrawer();
+        });
+        drawerLink.addEventListener("mouseenter", () => {
+          drawerLink.style.backgroundColor = "var(--bg-elevated)";
+          drawerLink.style.color = "var(--text-primary)";
+        });
+        drawerLink.addEventListener("mouseleave", () => {
+          drawerLink.style.backgroundColor = "transparent";
+          drawerLink.style.color = "var(--text-secondary)";
+        });
+        tocList.appendChild(drawerLink);
+
+        // Desktop sidebar link
+        const sideLink = document.createElement("a");
+        sideLink.href = `#${item.id}`;
+        sideLink.textContent = item.label;
+        sideLink.className = "block px-2.5 py-1.5 rounded-lg text-xs leading-snug transition-colors truncate";
+        sideLink.style.color = "var(--text-secondary)";
+        sideLink.addEventListener("mouseenter", () => {
+          sideLink.style.backgroundColor = "var(--bg-elevated)";
+          sideLink.style.color = "var(--text-primary)";
+        });
+        sideLink.addEventListener("mouseleave", () => {
+          sideLink.style.backgroundColor = "transparent";
+          sideLink.style.color = "var(--text-secondary)";
+        });
+        sidebarToc.appendChild(sideLink);
+      });
+    }
+
+    /**
+     * Renders all 22 chapters in the selected language without omitting any text or dialogue.
+     */
+    function renderChapters(data) {
+      const container = document.getElementById("chapters-container");
+      container.innerHTML = "";
+
+      data.chapters.forEach((chapter, index) => {
+        const section = document.createElement("section");
+        section.id = chapter.id;
+        section.setAttribute("aria-labelledby", `${chapter.id}-heading`);
+        section.className = index > 0 ? "pt-10 border-t" : "";
+        if (index > 0) {
+          section.style.borderColor = "var(--border-subtle)";
+        }
+
+        const heading = document.createElement("h2");
+        heading.id = `${chapter.id}-heading`;
+        heading.textContent = chapter.heading;
+        heading.className = `display-title ${data.fontClass} text-xl sm:text-2xl lg:text-[1.65rem] font-semibold mb-6 leading-snug`;
+        heading.style.color = "var(--text-primary)";
+        section.appendChild(heading);
+
+        const bodyWrapper = document.createElement("div");
+        bodyWrapper.className = "space-y-5";
+
+        chapter.paragraphs.forEach((paraText) => {
+          const p = document.createElement("p");
+          p.textContent = paraText;
+          p.className = `literary-prose ${data.fontClass}`;
+          p.style.color = "var(--text-primary)";
+          bodyWrapper.appendChild(p);
+        });
+
+        section.appendChild(bodyWrapper);
+        container.appendChild(section);
+      });
+    }
+
+    /**
+     * Switches the entire interface, prologue, author credit block, and chapters
+     * between English ('en') and Japanese ('jp').
+     */
+    function setLanguage(langKey) {
+      try {
+        const chosen = STORY_DATA[langKey] ? langKey : "en";
+        state.lang = chosen;
+        const data = STORY_DATA[chosen];
+
+        document.documentElement.setAttribute("lang", data.langAttr);
+
+        // Update language toggle button styling
+        const enBtn = document.getElementById("lang-en-btn");
+        const jpBtn = document.getElementById("lang-jp-btn");
+
+        if (chosen === "en") {
+          enBtn.style.backgroundColor = "var(--bg-surface)";
+          enBtn.style.color = "var(--accent-primary)";
+          enBtn.style.boxShadow = "0 1px 2px rgba(0,0,0,0.06)";
+          jpBtn.style.backgroundColor = "transparent";
+          jpBtn.style.color = "var(--text-secondary)";
+          jpBtn.style.boxShadow = "none";
+        } else {
+          jpBtn.style.backgroundColor = "var(--bg-surface)";
+          jpBtn.style.color = "var(--accent-primary)";
+          jpBtn.style.boxShadow = "0 1px 2px rgba(0,0,0,0.06)";
+          enBtn.style.backgroundColor = "transparent";
+          enBtn.style.color = "var(--text-secondary)";
+          enBtn.style.boxShadow = "none";
+        }
+
+        // Update UI labels and title
+        document.getElementById("toc-btn-label").textContent = data.ui.tocBtn;
+        document.getElementById("drawer-heading").textContent = data.ui.drawerHeading;
+        document.getElementById("sidebar-label").textContent = data.ui.sidebarLabel;
+        document.getElementById("edition-subtitle").textContent = data.ui.subtitle;
+
+        const titleEl = document.getElementById("novel-title");
+        titleEl.textContent = data.ui.title;
+        titleEl.className = `display-title ${data.fontClass} text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight leading-tight`;
+
+        const prologueHeading = document.getElementById("prologue-heading");
+        prologueHeading.textContent = data.ui.prologueHeading;
+        prologueHeading.className = `display-title ${data.fontClass} text-xl sm:text-2xl font-medium italic mb-4`;
+
+        const prologueText = document.getElementById("prologue-text");
+        prologueText.textContent = data.prologue;
+        prologueText.className = `literary-prose ${data.fontClass} text-left sm:text-center`;
+
+        document.getElementById("author-credit-label").textContent = data.ui.authorCreditLabel;
+        document.getElementById("author-names").textContent = data.ui.authorNames;
+        document.getElementById("mobile-font-label").textContent = data.ui.mobileFontLabel;
+        document.getElementById("footer-credits").textContent = data.ui.footerCredits;
+        document.getElementById("back-to-top-label").textContent = data.ui.backToTop;
+
+        renderNavigation(data);
+        renderChapters(data);
+      } catch (err) {
+        console.error("Failed to switch language:", err);
+      }
+    }
+
+    function openDrawer() {
+      const drawer = document.getElementById("toc-drawer");
+      drawer.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById("toc-drawer");
+      drawer.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function handleScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      document.getElementById("reading-progress").style.width = `${pct}%`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Configure graceful fallback if the author artwork image fails to load
+      const artworkImg = document.getElementById("author-artwork-img");
+      const artworkFallback = document.getElementById("author-img-fallback");
+      artworkImg.addEventListener("error", () => {
+        artworkImg.classList.add("hidden");
+        artworkFallback.classList.remove("hidden");
+        artworkFallback.classList.add("flex");
+      });
+
+      // Language switcher listeners
+      document.getElementById("lang-en-btn").addEventListener("click", () => setLanguage("en"));
+      document.getElementById("lang-jp-btn").addEventListener("click", () => setLanguage("jp"));
+
+      // Font size listeners
+      document.getElementById("font-dec-btn").addEventListener("click", () => updateFontSize(-FONT_STEP));
+      document.getElementById("font-inc-btn").addEventListener("click", () => updateFontSize(FONT_STEP));
+      document.getElementById("mobile-font-dec").addEventListener("click", () => updateFontSize(-FONT_STEP));
+      document.getElementById("mobile-font-inc").addEventListener("click", () => updateFontSize(FONT_STEP));
+
+      // Theme buttons
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme-btn")));
+      });
+
+      // Chapter drawer controls
+      document.getElementById("open-toc-btn").addEventListener("click", openDrawer);
+      document.getElementById("close-toc-btn").addEventListener("click", closeDrawer);
+      document.getElementById("toc-backdrop").addEventListener("click", closeDrawer);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDrawer();
+        }
+      });
+
+      // Reading progress indicator
+      window.addEventListener("scroll", handleScrollProgress, { passive: true });
+      handleScrollProgress();
+
+      // Initialize default theme and English view
+      applyTheme("light");
+      setLanguage("en");
+    });
+  </script>
+</body>
+</html>
